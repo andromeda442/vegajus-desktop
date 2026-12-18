@@ -1,0 +1,27 @@
+{
+  "name": "vegajus-desktop",
+  "productName": "VegaJus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicativo do VegaJus para Windows e Mac",
+  "author": "VegaJus <contato@vegajus.com.br>",
+  "homepage": "https://vegajus.com.br",
+  "main": "src/main.js",
+  "variante": "desenvolvimento",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test testes/*.test.js",
+    "icones": "node scripts/gerar-icones.js",
+    "dist:dev": "VARIANTE=desenvolvimento electron-builder --config electron-builder.config.js --mac dir --arm64",
+    "dist:mac": "VARIANTE=producao electron-builder --config electron-builder.config.js --mac dmg --arm64 --x64",
+    "dist:win": "VARIANTE=producao electron-builder --config electron-builder.config.js --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  }
+}
