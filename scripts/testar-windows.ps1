@@ -63,8 +63,9 @@ $exe = Join-Path $pasta 'VegaJus.exe'
 if (-not (Test-Path $exe)) { throw "Não achei $exe." }
 Write-Host "OK  instalado em $pasta, versão $Versao"
 
-if ($AtualizarPara) {
+if ($AtualizarPara -like '*-*') {
   # A pré-versão não entra no `releases/latest`. O ensaio aponta para ela, no mesmo GitHub, pelo mesmo caminho.
+  # Uma versão final é encontrada pela configuração que saiu no instalador, sem tocar em nada.
   @"
 provider: generic
 url: https://github.com/andromeda442/vegajus-desktop/releases/download/v$AtualizarPara
