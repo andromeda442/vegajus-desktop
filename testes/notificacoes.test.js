@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { lerNaoLidas, nomeDoSelo } = require('../src/nao-lidas')
-const { permitida } = require('../src/permissoes')
+const { permitida } = require('../src/destinos')
 const { variante } = require('../src/variantes')
 
 const producao = variante('producao')
