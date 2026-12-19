@@ -52,7 +52,7 @@ Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Inte
 git tag v1.2.0 && git push origin v1.2.0
 ```
 
-A esteira [release.yml](.github/workflows/release.yml) confere a tag com o `package.json`, roda os testes, gera os instaladores no Mac e no Windows e testa o do Windows: instala, abre até o login, confere o `vegajus://` e desinstala. Se algo falha, não há Release. Cada Release leva os arquivos com a versão no nome, `latest.yml`, `SHA256SUMS.txt` e cópias com nome fixo, para o site:
+A esteira [release.yml](.github/workflows/release.yml) confere a tag com o `package.json`, roda os testes, gera os instaladores no Mac e no Windows e testa o do Windows: instala, abre, confere que o site de produção respondeu na janela, confere o `vegajus://` e desinstala. Se algo falha, não há Release. A produção só atende o Brasil e o servidor do GitHub fica fora, então a tela de login em si não é conferida ali. Cada Release leva os arquivos com a versão no nome, `latest.yml`, `SHA256SUMS.txt` e cópias com nome fixo, para o site:
 
 | Arquivo | Endereço que nunca muda |
 |---|---|

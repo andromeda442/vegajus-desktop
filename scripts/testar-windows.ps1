@@ -42,6 +42,14 @@ function Textos {
     ForEach-Object { $_.Current.Name } | Where-Object { $_ }
 }
 
+# A produção só atende o Brasil e o servidor do GitHub fica fora: ali, o esperado é o bloqueio do CloudFront.
+# Os dois casos provam que o app abriu o endereço certo; a tela da casca ("sem internet") não passa.
+function Pagina {
+  $textos = Textos
+  if ($textos -contains 'Acesse sua conta') { return 'login de produção' }
+  if ($textos -like '*CloudFront distribution is configured to block access from your country*') { return 'bloqueio por país' }
+}
+
 # 1. Instalar
 if (Registro) { throw 'Já há um VegaJus instalado nesta máquina.' }
 $instalacao = Start-Process (Resolve-Path $Instalador) '/S' -Wait -PassThru
@@ -71,9 +79,11 @@ Esperar 'título da janela é VegaJus' 20 { (Janela).MainWindowTitle -eq 'VegaJu
 $comando = Esperar 'vegajus:// registrado' 20 { (Get-ItemProperty "$Protocolo\shell\open\command" -ErrorAction Ignore).'(default)' }
 if ($comando -notlike "*$exe*") { throw "vegajus:// aponta para outro programa: $comando" }
 
-# 3. Página de login de produção
-Esperar 'página de login de produção carregou' 60 { (Textos) -contains 'Acesse sua conta' } | Out-Null
-Fotografar 'login'
+# 3. Site de produção
+$pagina = Esperar 'o site de produção respondeu na janela' 60 { Pagina }
+Write-Host "    página mostrada: $pagina"
+if ($pagina -ne 'login de produção') { Write-Host '::notice::A tela de login não foi conferida: a produção recusa acessos de fora do Brasil.' }
+Fotografar 'site'
 
 # 4. `vegajus://` chega ao app já aberto, sem abrir outro
 $antes = (Janela).Id
@@ -94,7 +104,7 @@ if ($AtualizarPara) {
   if (-not (Test-Path $Protocolo)) { throw 'A atualização apagou o vegajus://.' }
   Start-Process $exe
   Esperar 'a versão nova abre' 60 { Janela } | Out-Null
-  Esperar 'a versão nova chega ao login' 60 { (Textos) -contains 'Acesse sua conta' } | Out-Null
+  Esperar 'o site responde na versão nova' 60 { Pagina } | Out-Null
   Fotografar 'atualizado'
 }
 
