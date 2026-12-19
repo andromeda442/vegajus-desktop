@@ -4,7 +4,7 @@ const path = require('node:path')
 const { WebContentsView, ipcMain, protocol, session } = require('electron')
 
 /**
- * Telas da própria casca (sem conexão e aviso de download). Vivem numa sessão separada e no esquema
+ * Telas da própria casca (sem conexão, aviso de download e versão nova). Vivem numa sessão separada e no esquema
  * `casca://`, que a sessão do site não conhece: o site não abre, não lê nem conversa com elas.
  */
 const PASTA = path.join(__dirname, 'casca')
@@ -13,6 +13,8 @@ const ARQUIVOS = {
   '/sem-conexao.js': 'text/javascript; charset=utf-8',
   '/aviso.html': 'text/html; charset=utf-8',
   '/aviso.js': 'text/javascript; charset=utf-8',
+  '/atualizacao.html': 'text/html; charset=utf-8',
+  '/atualizacao.js': 'text/javascript; charset=utf-8',
   '/casca.css': 'text/css; charset=utf-8'
 }
 const CSP =

@@ -1,5 +1,5 @@
 'use strict'
-const { VARIANTE } = process.env
+const { VARIANTE, VERSAO } = process.env
 if (!['producao', 'desenvolvimento'].includes(VARIANTE))
   throw new Error('Defina VARIANTE=producao ou VARIANTE=desenvolvimento (veja os scripts do package.json).')
 const dev = VARIANTE === 'desenvolvimento'
@@ -11,10 +11,13 @@ module.exports = {
   copyright: 'VegaJus',
   directories: { output: `dist/${VARIANTE}`, buildResources: 'recursos' },
   files: ['src/**/*', 'package.json'],
-  extraMetadata: { variante: VARIANTE, productName: nome },
+  // Na esteira a versão vem da tag (`1.1.0-rc.1`); fora dela, do package.json.
+  extraMetadata: { variante: VARIANTE, productName: nome, ...(VERSAO && { version: VERSAO }) },
   asar: true,
   npmRebuild: false,
-  publish: null,
+  // Quem publica o Release é a esteira (os scripts usam `--publish never`). Isto gera o `latest.yml` e diz ao app
+  // do Windows onde procurar; `channel` fixo porque uma pré-versão geraria `rc.yml`.
+  publish: dev ? null : { provider: 'github', owner: 'andromeda442', repo: 'vegajus-desktop', channel: 'latest' },
   protocols: [{ name: 'VegaJus', schemes: ['vegajus'] }],
   electronFuses: {
     runAsNode: false,
@@ -49,6 +52,8 @@ module.exports = {
     oneClick: true,
     perMachine: false,
     language: '1046',
-    shortcutName: nome
+    shortcutName: nome,
+    // A sessão fica sem cifra no disco: desinstalar tem de levá-la junto. Atualizar não apaga nada.
+    deleteAppDataOnUninstall: true
   }
 }

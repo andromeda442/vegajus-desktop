@@ -6,6 +6,7 @@ const { criarNavegacao } = require('./navegacao')
 const { restringirPermissoes } = require('./permissoes')
 const { cuidarDosDownloads } = require('./downloads')
 const { cuidarDaConexao } = require('./conexao')
+const { cuidarDaAtualizacao } = require('./atualizacao')
 const { lerEstado, lembrarEstado } = require('./estado-janela')
 const { montarMenu, menuDeContexto } = require('./menu')
 const { registrarEsquema } = require('./telas')
@@ -75,6 +76,7 @@ function iniciar() {
     })
     Menu.setApplicationMenu(montarMenu(config, navegacao.abrirFora))
     criarJanela()
+    cuidarDaAtualizacao(config, () => principal, navegacao.abrirFora)
   })
 }
 

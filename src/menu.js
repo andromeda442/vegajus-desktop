@@ -1,5 +1,6 @@
 'use strict'
 const { Menu, app } = require('electron')
+const { PAGINA_DE_DOWNLOAD } = require('./destinos')
 
 function montarMenu(config, abrirFora) {
   const mac = process.platform === 'darwin'
@@ -77,6 +78,7 @@ function montarMenu(config, abrirFora) {
       role: 'help',
       submenu: [
         { label: `VegaJus ${app.getVersion()}`, enabled: false },
+        { label: 'Baixar a versão mais recente', click: () => abrirFora(PAGINA_DE_DOWNLOAD) },
         { label: 'Site do VegaJus', click: () => abrirFora('https://vegajus.com.br/') }
       ]
     }

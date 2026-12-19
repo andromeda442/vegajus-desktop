@@ -1,10 +1,14 @@
-# VegaJus Desktop
+# VegaJus para computador
+
+Aplicativo do [VegaJus](https://vegajus.com.br) para Windows e Mac. Baixe em **[vegajus.com.br/baixar](https://vegajus.com.br/baixar)** ou nos [Releases](https://github.com/andromeda442/vegajus-desktop/releases/latest).
+
+O código está aberto à leitura, com [todos os direitos reservados](LICENSE). Problema no aplicativo: contato@vegajus.com.br.
 
 Casca em Electron que abre `https://app.vegajus.com.br` em janela própria, no Windows e no Mac. O site **não** vai dentro do instalador: todo deploy do web chega ao app na hora, e o cookie de sessão continua valendo sem mudança no backend.
 
-Versões: Electron 45.8.2 (Chromium 156), electron-builder 26.18.0. Feito e testado com Node 26.13.0 e npm 11.20.0; precisa do Node 22.13 ou mais novo. Não há dependência de produção: o pacote leva só `src/`.
+Versões: Electron 45.8.2 (Chromium 156), electron-builder 26.18.0. Precisa do Node 22.13 ou mais novo. A única dependência de produção é o `electron-updater`, usado no Windows.
 
-**Por que electron-builder e não Electron Forge:** gera o instalador NSIS do Windows a partir do Mac, sem Wine; faz a assinatura ad-hoc, o registro do protocolo e as travas do Electron (fuses) só por configuração; e o NSIS é o formato que permite atualização automática no Windows sem assinatura, na fase 3.
+**Por que electron-builder e não Electron Forge:** gera o instalador NSIS do Windows a partir do Mac, sem Wine; faz a assinatura ad-hoc, o registro do protocolo e as travas do Electron (fuses) só por configuração; e o NSIS é o formato que permite atualização automática no Windows sem assinatura.
 
 ## Rodar
 
@@ -14,7 +18,7 @@ npx install-electron
 npm start
 ```
 
-`npm start` usa a variante de desenvolvimento, com o servidor de teste no ar (`../servidor-teste.sh status`). Fora do pacote, o `vegajus://` não é registrado; para testá-lo, gere o app com `npm run dist:dev`.
+`npm start` usa a variante de desenvolvimento, com o VegaJus rodando na máquina. Fora do pacote, o `vegajus://` não é registrado; para testá-lo, gere o app com `npm run dist:dev`.
 
 | Variante | Site | API | DevTools | Nome do app |
 |---|---|---|---|---|
@@ -37,7 +41,33 @@ npm run dist:mac
 npm run dist:win
 ```
 
-Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Versão nova: suba `version` no `package.json`. `npm run icones` refaz os ícones a partir de `../vegajus-android/icones/icon.svg` (precisa do `rsvg-convert`).
+Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir do desenho usado no Android, fora deste repositório (precisa do `rsvg-convert`).
+
+## Publicar uma versão
+
+1. Suba `version` no `package.json` (e no `package-lock.json`, com `npm install --package-lock-only`) e envie à `main`.
+2. Crie a tag. É ela que publica:
+
+```bash
+git tag v1.2.0 && git push origin v1.2.0
+```
+
+A esteira [release.yml](.github/workflows/release.yml) confere a tag com o `package.json`, roda os testes, gera os instaladores no Mac e no Windows e testa o do Windows: instala, abre até o login, confere o `vegajus://` e desinstala. Se algo falha, não há Release. Cada Release leva os arquivos com a versão no nome, `latest.yml`, `SHA256SUMS.txt` e cópias com nome fixo, para o site:
+
+| Arquivo | Endereço que nunca muda |
+|---|---|
+| Mac Apple Silicon | `…/releases/latest/download/VegaJus-mac-arm64.dmg` |
+| Mac Intel | `…/releases/latest/download/VegaJus-mac-x64.dmg` |
+| Windows | `…/releases/latest/download/VegaJus-windows-x64.exe` |
+
+Para ensaiar, use `v1.2.0-rc.1`: sai como pré-versão, que o `latest` e os apps instalados ignoram. O disparo manual faz tudo menos publicar. [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml) instala uma versão publicada no Windows e confere que ela se atualiza para outra.
+
+## Atualização
+
+- **Windows:** o app procura versão nova 15 segundos depois de abrir e a cada 6 horas, baixa em segundo plano e instala quando a pessoa fecha o app.
+- **Mac:** sem assinatura não há atualização automática. Nos mesmos horários o app consulta a versão e, havendo uma mais nova, mostra um aviso por 30 segundos com "Baixar", que abre a página de download no navegador, e "Agora não", que silencia aquela versão por 3 dias.
+
+A consulta usa uma sessão própria, sem os cookies do VegaJus, que só alcança os Releases deste repositório (`ehDaAtualizacao`, em `src/destinos.js`). Na variante de desenvolvimento o aviso do Mac também considera pré-versões.
 
 ## Abrir um app sem assinatura
 
@@ -51,10 +81,11 @@ No Mac a assinatura é ad-hoc, sem a qual o Apple Silicon não abre o app. Como 
 ## O que a casca faz
 
 - `main.js`: instância única, janela, `vegajus://` (por enquanto só traz a janela), user agent com `VegaJusDesktop/<versão>`, pergunta "Sair sem salvar?" quando a página tem alteração pendente (o Electron, sozinho, ignoraria o fechar em silêncio).
-- `navegacao.js` e `destinos.js`: só o app e a API abrem dentro; o resto vai ao navegador do sistema. Janelas que o site abre em branco (relatório, pagamento, Google Docs) abrem no app; se forem levadas a outro site, fecham e o endereço abre no navegador. Link `http:` de terceiros sai como `https:`. Única exceção, decidida pelo Elias em 18/12/2026: a tela de autorização da Meta (`/dialog/oauth`), quando o VegaJus a abre, fica no app, porque devolve o resultado à janela de origem. Nela o título mostra o endereço do site, já que não há barra.
+- `navegacao.js` e `destinos.js`: só o app e a API abrem dentro; o resto vai ao navegador do sistema. Janelas que o site abre em branco (relatório, pagamento, Google Docs) abrem no app; se forem levadas a outro site, fecham e o endereço abre no navegador. Link `http:` de terceiros sai como `https:`. Única exceção: a tela de autorização da Meta (`/dialog/oauth`), quando o VegaJus a abre, fica no app, porque devolve o resultado à janela de origem. Nela o título mostra o endereço do site, já que não há barra.
 - `downloads.js`: salva em Downloads sem sobrescrever e avisa no canto, com "Abrir" e "Mostrar na pasta".
 - `conexao.js`: tela própria com "Tentar de novo" quando o site não abre, responde 5xx ou trava; volta sozinha quando a internet volta.
 - `permissoes.js`: microfone, câmera, localização e área de transferência só para a origem do app.
+- `atualizacao.js`, `versoes.js`: versão nova, como descrito acima.
 - `estado-janela.js`, `menu.js`: tamanho e posição lembrados; menu em português e botão direito com corretor, copiar e colar.
 
 ## Segurança
@@ -77,8 +108,13 @@ Lista da [documentação do Electron](https://www.electronjs.org/docs/latest/tut
 | Fuses | `runAsNode`, `NODE_OPTIONS` e `--inspect` desligados; só abre do asar, com integridade conferida |
 | DevTools | Fora da produção, que também recusa `--remote-debugging-port` |
 
-**Cookies no disco não são cifrados** (`EnableCookieEncryption` desligado): com assinatura ad-hoc, o Mac pediria a senha das Chaves a cada versão. Rever junto com a assinatura, na fase 3. `npm audit` acusa avisos no empacotador, que não entram no app.
+**Cookies no disco não são cifrados** (`EnableCookieEncryption` desligado): com assinatura ad-hoc, o Mac pediria a senha das Chaves a cada versão. Desinstalar no Windows apaga a sessão; atualizar a mantém. `npm audit` acusa avisos no empacotador, que não entram no app.
+
+**Atualização sem assinatura:** o `electron-updater` confere a soma SHA-512 do `latest.yml`, mas não há certificado que prove a autoria. Quem publica um Release neste repositório instala código nos computadores com Windows: proteja a conta e as tags.
 
 ## Limites conhecidos
 
-Ver [evidencias/RESULTADOS.md](evidencias/RESULTADOS.md).
+- **Entrar com Google** abre no navegador do sistema e ainda não volta ao app. Use e-mail e senha ou o código por e-mail.
+- **Google Agenda, Meet e Google Ads:** conecte pelo navegador.
+- **Cartão:** o pagamento abre no navegador; o app acompanha a confirmação.
+- O teste do Windows roda como administrador num servidor do GitHub: não passa pelo aviso do SmartScreen nem por microfone, câmera e impressora.

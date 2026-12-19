@@ -1,0 +1,39 @@
+name: Ensaiar atualização no Windows
+
+# Instala uma versão publicada e confere que ela se atualiza sozinha para outra, também publicada.
+on:
+  workflow_dispatch:
+    inputs:
+      de:
+        description: "Versão instalada (ex.: 1.1.0-rc.1)"
+        required: true
+      para:
+        description: "Versão nova (ex.: 1.1.0-rc.2)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      DE: ${{ inputs.de }}
+      PARA: ${{ inputs.para }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Baixar, atualizar e desinstalar
+        shell: pwsh
+        run: |
+          gh release download "v$env:DE" --pattern "VegaJus-$env:DE-windows-x64.exe"
+          ./scripts/testar-windows.ps1 -Instalador "VegaJus-$env:DE-windows-x64.exe" -Versao $env:DE -AtualizarPara $env:PARA
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: evidencias-atualizacao
+          path: evidencias-windows/
+          if-no-files-found: ignore

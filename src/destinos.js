@@ -41,7 +41,7 @@ function enderecoExterno(endereco) {
 }
 
 /**
- * Exceção à navegação travada (decisão do Elias, 18/12/2026): o login da Meta que conecta o WhatsApp e o Meta
+ * Exceção à navegação travada (decisão de 18/12/2026): o login da Meta que conecta o WhatsApp e o Meta
  * Ads devolve o resultado à janela que o abriu, então precisa ficar no app. Vale só para a tela de autorização;
  * link comum do Facebook segue para o navegador.
  */
@@ -62,7 +62,31 @@ const ORIGENS_META = new Set([
 ])
 const ehDaMeta = (endereco) => ORIGENS_META.has(analisar(endereco)?.origin)
 
+/**
+ * Atualização do app: só o repositório dele no GitHub e o endereço para onde o GitHub manda os arquivos do Release.
+ * Vale para a consulta de versão e para o download no Windows; as janelas continuam travadas no VegaJus.
+ */
+const REPOSITORIO = 'andromeda442/vegajus-desktop'
+const DESTINOS_ATUALIZACAO = {
+  'https://api.github.com': `/repos/${REPOSITORIO}/releases`,
+  'https://github.com': `/${REPOSITORIO}/releases`,
+  'https://release-assets.githubusercontent.com': '/',
+  'https://objects.githubusercontent.com': '/'
+}
+
+function ehDaAtualizacao(endereco) {
+  const url = analisar(endereco)
+  if (!url || !Object.hasOwn(DESTINOS_ATUALIZACAO, url.origin)) return false
+  const caminho = DESTINOS_ATUALIZACAO[url.origin]
+  // `/releases`, `/releases/…` e `/releases.atom`, mas não `/releases-outro`.
+  return caminho === '/' || (url.pathname.startsWith(caminho) && /^($|[/.])/.test(url.pathname.slice(caminho.length)))
+}
+
+const PAGINA_DE_DOWNLOAD = 'https://vegajus.com.br/baixar'
+
 module.exports = {
+  PAGINA_DE_DOWNLOAD,
+  ehDaAtualizacao,
   mesmaOrigem,
   ehInterno,
   ehJanelaEmBranco,
