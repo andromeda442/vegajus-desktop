@@ -1,7 +1,7 @@
 name: Release
 
 # Uma tag `vX.Y.Z` publica a versão; `vX.Y.Z-rc.N` publica uma pré-versão, que o `releases/latest` ignora.
-# Disparo manual faz tudo menos publicar.
+# Disparo manual: numa branch faz tudo menos publicar; numa tag, publica.
 on:
   push:
     tags: ['v*']

@@ -60,7 +60,7 @@ A esteira [release.yml](.github/workflows/release.yml) confere a tag com o `pack
 | Mac Intel | `…/releases/latest/download/VegaJus-mac-x64.dmg` |
 | Windows | `…/releases/latest/download/VegaJus-windows-x64.exe` |
 
-Para ensaiar, use `v1.2.0-rc.1`: sai como pré-versão, que o `latest` e os apps instalados ignoram. O disparo manual faz tudo menos publicar. [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml) instala uma versão publicada no Windows e confere que ela se atualiza para outra.
+Para ensaiar, use `v1.2.0-rc.1`: sai como pré-versão, que o `latest` e os apps instalados ignoram. O disparo manual em `main` faz tudo menos publicar. Se a tag não iniciar a esteira, dispare-a sobre a tag: `gh workflow run release.yml --ref v1.2.0`. [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml) instala uma versão publicada no Windows e confere que ela se atualiza para outra.
 
 ## Atualização
 
