@@ -9,6 +9,7 @@ const { cuidarDaConexao } = require('./conexao')
 const { cuidarDaAtualizacao } = require('./atualizacao')
 const { lerEstado, lembrarEstado } = require('./estado-janela')
 const { montarMenu, menuDeContexto } = require('./menu')
+const { mostrarNaoLidas, manterContagemEmSegundoPlano } = require('./contador')
 const { registrarEsquema } = require('./telas')
 const { destinoDoRetorno, enderecoNosArgumentos } = require('./retorno')
 
@@ -39,6 +40,7 @@ else iniciar()
 function iniciar() {
   registrarEsquema()
   app.enableSandbox()
+  manterContagemEmSegundoPlano()
   app.userAgentFallback = `${app.userAgentFallback} VegaJusDesktop/${app.getVersion()}`
   if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'br.com.vegajus.desktop' : process.execPath)
   // Fora do pacote, o registro apontaria para o Electron genérico.
@@ -95,6 +97,7 @@ function criarJanela() {
   })
   if (maximizada) principal.maximize()
   lembrarEstado(principal)
+  mostrarNaoLidas(principal)
   principal.on('page-title-updated', (evento) => evento.preventDefault())
   principal.on('closed', () => {
     principal = null

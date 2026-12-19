@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 $Programas = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
 $Protocolo = 'HKCU:\Software\Classes\vegajus'
 $Dados = "$env:APPDATA\VegaJus"
+$Inicio = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $Cache = "$env:LOCALAPPDATA\vegajus-desktop-updater"
 New-Item -ItemType Directory -Force $Evidencias | Out-Null
 
@@ -111,10 +112,13 @@ if ($AtualizarPara) {
 # 6. Desinstalar
 (Janela).CloseMainWindow() | Out-Null
 Esperar 'fecha pela janela' 30 { -not (Get-Process VegaJus -ErrorAction Ignore) } | Out-Null
+# O registro que o item "Abrir ao iniciar o computador" deixa: sem isto o Windows tentaria abrir um app que saiu.
+Set-ItemProperty $Inicio 'br.com.vegajus.desktop' $exe
 Start-Process $desinstalador '/S' -Wait
 Esperar 'pasta do programa removida' 60 { -not (Test-Path $exe) } | Out-Null
 Esperar 'saiu de Aplicativos instalados' 30 { -not (Registro) } | Out-Null
 Esperar 'vegajus:// removido' 30 { -not (Test-Path $Protocolo) } | Out-Null
+Esperar 'abertura ao iniciar removida' 30 { -not (Get-ItemProperty $Inicio).'br.com.vegajus.desktop' } | Out-Null
 Esperar 'dados e sessão removidos' 30 { -not (Test-Path $Dados) } | Out-Null
 Esperar 'cache da atualização removido' 30 { -not (Test-Path $Cache) } | Out-Null
 $atalhos = Get-ChildItem "$env:USERPROFILE\Desktop", "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter 'VegaJus*.lnk' -ErrorAction Ignore

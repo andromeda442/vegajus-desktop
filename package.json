@@ -15,6 +15,7 @@
     "start": "electron .",
     "test": "node --test testes/*.test.js",
     "icones": "node scripts/gerar-icones.js",
+    "selos": "node scripts/gerar-selos.js",
     "dist:dev": "VARIANTE=desenvolvimento electron-builder --config electron-builder.config.js --mac dir --arm64 --publish never",
     "dist:mac": "VARIANTE=producao electron-builder --config electron-builder.config.js --mac dmg --arm64 --x64 --publish never",
     "dist:win": "VARIANTE=producao electron-builder --config electron-builder.config.js --win nsis --x64 --publish never"

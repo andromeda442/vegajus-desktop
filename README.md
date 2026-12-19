@@ -85,9 +85,19 @@ No Mac a assinatura é ad-hoc, sem a qual o Apple Silicon não abre o app. Como 
 - `retorno.js`: volta do Google (entrar, cadastrar, Agenda/Meet e Ads). A tela do Google abre no navegador do sistema, que devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. Só passam esses dois caminhos, com `state` e `code` ou `error`, em alfabeto e tamanho fixos; o destino é montado sobre a origem da variante. Qualquer outro endereço só traz a janela. Quem autoriza é o site, que confere o `state` guardado no app. Exige app 1.2.0 ou mais novo e o web com `desktop-google-return.ts`.
 - `downloads.js`: salva em Downloads sem sobrescrever e avisa no canto, com "Abrir" e "Mostrar na pasta".
 - `conexao.js`: tela própria com "Tentar de novo" quando o site não abre, responde 5xx ou trava; volta sozinha quando a internet volta.
-- `permissoes.js`: microfone, câmera, localização e área de transferência só para a origem do app.
+- `permissoes.js`: microfone, câmera, localização, área de transferência, notificações e tela cheia só para a origem do app. Exceção: a tela cheia do player da Academy, pedida pelo iframe do `youtube-nocookie.com` dentro de uma página do app.
+- `contador.js` e `nao-lidas.js`: leem o total de conversas não lidas do título do site, `(3) vegajus`, e o põem no ícone: selo no Dock do Mac, número sobreposto na barra de tarefas do Windows (`src/selos/`, refeitos com `npm run selos`; acima de 9 vira `9+`). Também impedem que a página escondida acorde só uma vez por minuto, o que atrasaria os avisos.
+- `abrir-ao-iniciar.js`: item "Abrir ao iniciar o computador", desligado por padrão, no menu do app (Mac) ou em Janela (Windows). Vale o estado do sistema, relido quando a janela volta ao foco.
 - `atualizacao.js`, `versoes.js`: versão nova, como descrito acima.
 - `estado-janela.js`, `menu.js`: tamanho e posição lembrados; menu em português e botão direito com corretor, copiar e colar.
+
+## Notificações
+
+Quem notifica é o site, pela API `Notification` da web, só quando o user agent tem `VegaJusDesktop` (`desktop-message-notifier.tsx`, no web client). A casca só concede a permissão; não há ponte nem preload. O formato do título e o marcador do user agent são o contrato entre os dois repositórios.
+
+- O Mac só entrega notificação de app que esteja em Aplicativos: aberto de dentro do `.dmg` ou de pasta temporária, o sistema recusa em silêncio. A assinatura ad-hoc não impede.
+- Na primeira mensagem o Mac pergunta se o VegaJus pode notificar. Para silenciar, Ajustes do Sistema › Notificações.
+- Com a janela fechada no Mac (app ainda no Dock) não há página aberta: nem aviso nem selo. Minimizada ou coberta, os dois seguem funcionando.
 
 ## Segurança
 

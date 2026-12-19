@@ -1,18 +1,21 @@
 'use strict'
 const { Menu, app } = require('electron')
 const { PAGINA_DE_DOWNLOAD } = require('./destinos')
+const { itemAbrirAoIniciar, acompanharSistema } = require('./abrir-ao-iniciar')
 
 function montarMenu(config, abrirFora) {
   const mac = process.platform === 'darwin'
   const separador = { type: 'separator' }
   const conteudo = (janela) => janela?.webContents
-  return Menu.buildFromTemplate([
+  const menu = Menu.buildFromTemplate([
     ...(mac
       ? [
           {
             label: app.name,
             submenu: [
               { role: 'about', label: 'Sobre o VegaJus' },
+              separador,
+              itemAbrirAoIniciar(),
               separador,
               { role: 'hide', label: 'Ocultar VegaJus' },
               { role: 'hideOthers', label: 'Ocultar outros' },
@@ -70,7 +73,9 @@ function montarMenu(config, abrirFora) {
         { role: 'minimize', label: 'Minimizar' },
         ...(mac ? [{ role: 'zoom', label: 'Zoom' }] : []),
         { role: 'close', label: 'Fechar janela' },
-        ...(mac ? [separador, { role: 'front', label: 'Trazer tudo para a frente' }] : [])
+        ...(mac
+          ? [separador, { role: 'front', label: 'Trazer tudo para a frente' }]
+          : [separador, itemAbrirAoIniciar()])
       ]
     },
     {
@@ -83,6 +88,8 @@ function montarMenu(config, abrirFora) {
       ]
     }
   ])
+  acompanharSistema(menu)
+  return menu
 }
 
 /** Botão direito: o Electron não traz menu de contexto, e sem ele não há corretor nem copiar/colar no mouse. */

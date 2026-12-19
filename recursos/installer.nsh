@@ -9,6 +9,8 @@
     ${if} $R2 == '"$INSTDIR\'
       DeleteRegKey HKCU "Software\Classes\vegajus"
     ${endIf}
+    ; "Abrir ao iniciar o computador": o Electron grava com o AppUserModelId.
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${APP_ID}"
     RMDir /r "$LOCALAPPDATA\${APP_PACKAGE_NAME}-updater"
   ${endIf}
 !macroend
