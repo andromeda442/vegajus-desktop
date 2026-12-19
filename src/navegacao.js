@@ -1,6 +1,12 @@
 'use strict'
 const { shell } = require('electron')
-const { ehInterno, ehJanelaEmBranco, enderecoExterno } = require('./destinos')
+const {
+  ehDaMeta,
+  ehInterno,
+  ehJanelaEmBranco,
+  ehLoginDaMeta,
+  enderecoExterno
+} = require('./destinos')
 
 const REPETIDO_MS = 1500
 const ESPERA_JANELA_MS = 1200
@@ -23,6 +29,7 @@ function criarNavegacao(config, preferencias) {
   function travar(conteudo) {
     const barrar = (evento) => {
       if (!evento.isMainFrame || ehInterno(evento.url, config)) return
+      if (conteudo.loginDaMeta && ehDaMeta(evento.url)) return
       evento.preventDefault()
       abrirFora(evento.url)
       // Janela que nasceu em branco só para levar a outro site não tem mais o que mostrar.
@@ -34,7 +41,8 @@ function criarNavegacao(config, preferencias) {
 
     conteudo.setWindowOpenHandler(({ url, features }) => {
       const emBranco = ehJanelaEmBranco(url)
-      if (!emBranco && !ehInterno(url, config)) {
+      const meta = ehLoginDaMeta(url) && ehInterno(conteudo.getURL(), config)
+      if (!emBranco && !meta && !ehInterno(url, config)) {
         abrirFora(url)
         return { action: 'deny' }
       }
@@ -50,6 +58,7 @@ function criarNavegacao(config, preferencias) {
       }
     })
     conteudo.on('did-create-window', (filha, { url }) => {
+      if (ehLoginDaMeta(url)) return identificarLoginDaMeta(filha)
       if (!ehJanelaEmBranco(url)) return
       filha.webContents.abertaEmBranco = true
       // Aparece quando o app escreve nela; a que só leva a outro site fecha antes de piscar na tela.
@@ -60,6 +69,21 @@ function criarNavegacao(config, preferencias) {
       const prazo = setTimeout(mostrar, ESPERA_JANELA_MS)
       filha.webContents.once('page-title-updated', mostrar)
       filha.once('closed', () => clearTimeout(prazo))
+    })
+  }
+
+  /** Sem barra de endereço, o título diz em que site a pessoa está digitando a senha. */
+  function identificarLoginDaMeta(janela) {
+    const conteudo = janela.webContents
+    conteudo.loginDaMeta = true
+    const intitular = () => {
+      const { host } = new URL(conteudo.getURL())
+      if (host) janela.setTitle(`${host} — ${conteudo.getTitle()}`)
+    }
+    conteudo.on('did-navigate', intitular)
+    janela.on('page-title-updated', (evento) => {
+      evento.preventDefault()
+      intitular()
     })
   }
 

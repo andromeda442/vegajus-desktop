@@ -51,7 +51,7 @@ No Mac a assinatura é ad-hoc, sem a qual o Apple Silicon não abre o app. Como 
 ## O que a casca faz
 
 - `main.js`: instância única, janela, `vegajus://` (por enquanto só traz a janela), user agent com `VegaJusDesktop/<versão>`, pergunta "Sair sem salvar?" quando a página tem alteração pendente (o Electron, sozinho, ignoraria o fechar em silêncio).
-- `navegacao.js` e `destinos.js`: só o app e a API abrem dentro; o resto vai ao navegador do sistema. Janelas que o site abre em branco (relatório, pagamento, Google Docs) abrem no app; se forem levadas a outro site, fecham e o endereço abre no navegador. Link `http:` de terceiros sai como `https:`.
+- `navegacao.js` e `destinos.js`: só o app e a API abrem dentro; o resto vai ao navegador do sistema. Janelas que o site abre em branco (relatório, pagamento, Google Docs) abrem no app; se forem levadas a outro site, fecham e o endereço abre no navegador. Link `http:` de terceiros sai como `https:`. Única exceção, decidida pelo Elias em 18/12/2026: a tela de autorização da Meta (`/dialog/oauth`), quando o VegaJus a abre, fica no app, porque devolve o resultado à janela de origem. Nela o título mostra o endereço do site, já que não há barra.
 - `downloads.js`: salva em Downloads sem sobrescrever e avisa no canto, com "Abrir" e "Mostrar na pasta".
 - `conexao.js`: tela própria com "Tentar de novo" quando o site não abre, responde 5xx ou trava; volta sozinha quando a internet volta.
 - `permissoes.js`: microfone, câmera, localização e área de transferência só para a origem do app.

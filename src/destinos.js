@@ -40,4 +40,33 @@ function enderecoExterno(endereco) {
   return url.protocol === 'mailto:' ? url.href : null
 }
 
-module.exports = { mesmaOrigem, ehInterno, ehJanelaEmBranco, enderecoExterno }
+/**
+ * Exceção à navegação travada (decisão do Elias, 18/12/2026): o login da Meta que conecta o WhatsApp e o Meta
+ * Ads devolve o resultado à janela que o abriu, então precisa ficar no app. Vale só para a tela de autorização;
+ * link comum do Facebook segue para o navegador.
+ */
+const ORIGENS_LOGIN_META = new Set(['https://www.facebook.com', 'https://web.facebook.com'])
+const CAMINHO_LOGIN_META = /^\/(v\d+\.\d+\/)?dialog\/oauth\/?$/
+
+function ehLoginDaMeta(endereco) {
+  const url = analisar(endereco)
+  return !!url && ORIGENS_LOGIN_META.has(url.origin) && CAMINHO_LOGIN_META.test(url.pathname)
+}
+
+/** Por onde a janela do login passa depois de aberta: cadastro do WhatsApp em `business` e retorno em `staticxx`. */
+const ORIGENS_META = new Set([
+  ...ORIGENS_LOGIN_META,
+  'https://business.facebook.com',
+  'https://m.facebook.com',
+  'https://staticxx.facebook.com'
+])
+const ehDaMeta = (endereco) => ORIGENS_META.has(analisar(endereco)?.origin)
+
+module.exports = {
+  mesmaOrigem,
+  ehInterno,
+  ehJanelaEmBranco,
+  enderecoExterno,
+  ehLoginDaMeta,
+  ehDaMeta
+}

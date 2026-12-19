@@ -2,7 +2,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { variante } = require('../src/variantes')
-const { ehInterno, enderecoExterno, mesmaOrigem } = require('../src/destinos')
+const { ehDaMeta, ehInterno, ehLoginDaMeta, enderecoExterno, mesmaOrigem } = require('../src/destinos')
 const { caminhoLivre, podeAbrir } = require('../src/nomes')
 
 const producao = variante('producao')
@@ -68,4 +68,25 @@ test('download não sobrescreve arquivo', () => {
   assert.equal(livre('outra.docx'), '/d/outra.docx')
   assert.equal(podeAbrir('/d/peca.PDF'), true)
   assert.equal(podeAbrir('/d/instalador.exe'), false)
+})
+
+test('da Meta, só a tela de autorização abre no app', () => {
+  for (const url of [
+    'https://www.facebook.com/v25.0/dialog/oauth?app_id=1',
+    'https://web.facebook.com/dialog/oauth/?app_id=1'
+  ])
+    assert.equal(ehLoginDaMeta(url), true, url)
+  for (const url of [
+    'https://www.facebook.com/vegajus',
+    'https://www.facebook.com/dialog/share',
+    'https://www.facebook.com/x/dialog/oauth',
+    'http://www.facebook.com/dialog/oauth',
+    'https://www.facebook.com.golpe.com/dialog/oauth',
+    'https://golpe.com/dialog/oauth?x=www.facebook.com',
+    'https://l.facebook.com/dialog/oauth'
+  ])
+    assert.equal(ehLoginDaMeta(url), false, url)
+  assert.equal(ehDaMeta('https://business.facebook.com/messaging/whatsapp/onboard/'), true)
+  assert.equal(ehDaMeta('https://l.facebook.com/l.php?u=https://golpe.com'), false)
+  assert.equal(ehDaMeta('https://business.facebook.com.golpe.com/'), false)
 })
