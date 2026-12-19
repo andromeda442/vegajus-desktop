@@ -10,6 +10,7 @@ const VARIANTES = {
     origemApp: 'https://app.vegajus.com.br',
     origemApi: 'https://api.vegajus.com.br',
     versaoNova: 'https://api.github.com/repos/andromeda442/vegajus-desktop/releases/latest',
+    esquema: 'vegajus',
     ferramentasDev: false
   },
   desenvolvimento: {
@@ -18,12 +19,18 @@ const VARIANTES = {
     origemApi: 'http://localhost:8080',
     // A lista inclui as pré-versões, que o `latest` ignora: é assim que se ensaia o aviso.
     versaoNova: 'https://api.github.com/repos/andromeda442/vegajus-desktop/releases',
+    // Próprio, para não disputar o `vegajus://` com o app instalado.
+    esquema: 'vegajus-dev',
     ferramentasDev: true
   }
 }
 
-function variante(nome) {
-  return Object.hasOwn(VARIANTES, nome) ? VARIANTES[nome] : VARIANTES.producao
+/** `VEGAJUS_DEV_ORIGEM=http://localhost:<porta>` aponta a variante de desenvolvimento para outro servidor local. */
+function variante(nome, ambiente = process.env) {
+  if (nome !== 'desenvolvimento') return VARIANTES.producao
+  const origem = ambiente.VEGAJUS_DEV_ORIGEM
+  if (!/^http:\/\/localhost:\d{1,5}$/.test(origem ?? '')) return VARIANTES.desenvolvimento
+  return { ...VARIANTES.desenvolvimento, inicio: `${origem}/`, origemApp: origem }
 }
 
 module.exports = { variante }

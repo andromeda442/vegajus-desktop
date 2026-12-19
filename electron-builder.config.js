@@ -18,7 +18,7 @@ module.exports = {
   // Quem publica o Release é a esteira (os scripts usam `--publish never`). Isto gera o `latest.yml` e diz ao app
   // do Windows onde procurar; `channel` fixo porque uma pré-versão geraria `rc.yml`.
   publish: dev ? null : { provider: 'github', owner: 'andromeda442', repo: 'vegajus-desktop', channel: 'latest' },
-  protocols: [{ name: 'VegaJus', schemes: ['vegajus'] }],
+  protocols: [{ name: 'VegaJus', schemes: [dev ? 'vegajus-dev' : 'vegajus'] }],
   electronFuses: {
     runAsNode: false,
     enableNodeOptionsEnvironmentVariable: false,

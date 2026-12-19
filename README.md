@@ -18,14 +18,14 @@ npx install-electron
 npm start
 ```
 
-`npm start` usa a variante de desenvolvimento, com o VegaJus rodando na máquina. Fora do pacote, o `vegajus://` não é registrado; para testá-lo, gere o app com `npm run dist:dev`.
+`npm start` usa a variante de desenvolvimento, com o VegaJus rodando na máquina. Fora do pacote, o protocolo não é registrado; para testá-lo, gere o app com `npm run dist:dev`. `VEGAJUS_DEV_ORIGEM=http://localhost:<porta>` aponta a variante de desenvolvimento para outro servidor local; a de produção ignora.
 
-| Variante | Site | API | DevTools | Nome do app |
-|---|---|---|---|---|
-| `desenvolvimento` | `http://localhost:5175` | `http://localhost:8080` | sim | VegaJus Dev |
-| `producao` | `https://app.vegajus.com.br` | `https://api.vegajus.com.br` | não | VegaJus |
+| Variante | Site | API | Protocolo | DevTools | Nome do app |
+|---|---|---|---|---|---|
+| `desenvolvimento` | `http://localhost:5175` | `http://localhost:8080` | `vegajus-dev://` | sim | VegaJus Dev |
+| `producao` | `https://app.vegajus.com.br` | `https://api.vegajus.com.br` | `vegajus://` | não | VegaJus |
 
-Os endereços ficam em `src/variantes.js`. O empacotador grava a variante no `package.json` do app; valor desconhecido cai na produção. Cada variante tem seus próprios dados. As duas registram `vegajus://`: apague a de desenvolvimento depois do teste.
+Os endereços ficam em `src/variantes.js`. O empacotador grava a variante no `package.json` do app; valor desconhecido cai na produção. Cada variante tem seus próprios dados e protocolo.
 
 ## Gerar
 
@@ -80,8 +80,9 @@ No Mac a assinatura é ad-hoc, sem a qual o Apple Silicon não abre o app. Como 
 
 ## O que a casca faz
 
-- `main.js`: instância única, janela, `vegajus://` (por enquanto só traz a janela), user agent com `VegaJusDesktop/<versão>`, pergunta "Sair sem salvar?" quando a página tem alteração pendente (o Electron, sozinho, ignoraria o fechar em silêncio).
+- `main.js`: instância única, janela, recebimento do `vegajus://`, user agent com `VegaJusDesktop/<versão>`, pergunta "Sair sem salvar?" quando a página tem alteração pendente (o Electron, sozinho, ignoraria o fechar em silêncio).
 - `navegacao.js` e `destinos.js`: só o app e a API abrem dentro; o resto vai ao navegador do sistema. Janelas que o site abre em branco (relatório, pagamento, Google Docs) abrem no app; se forem levadas a outro site, fecham e o endereço abre no navegador. Link `http:` de terceiros sai como `https:`. Única exceção: a tela de autorização da Meta (`/dialog/oauth`), quando o VegaJus a abre, fica no app, porque devolve o resultado à janela de origem. Nela o título mostra o endereço do site, já que não há barra.
+- `retorno.js`: volta do Google (entrar, cadastrar, Agenda/Meet e Ads). A tela do Google abre no navegador do sistema, que devolve a autorização por `vegajus://google/entrar` ou `vegajus://google/integracoes`. Só passam esses dois caminhos, com `state` e `code` ou `error`, em alfabeto e tamanho fixos; o destino é montado sobre a origem da variante. Qualquer outro endereço só traz a janela. Quem autoriza é o site, que confere o `state` guardado no app. Exige app 1.2.0 ou mais novo e o web com `desktop-google-return.ts`.
 - `downloads.js`: salva em Downloads sem sobrescrever e avisa no canto, com "Abrir" e "Mostrar na pasta".
 - `conexao.js`: tela própria com "Tentar de novo" quando o site não abre, responde 5xx ou trava; volta sozinha quando a internet volta.
 - `permissoes.js`: microfone, câmera, localização e área de transferência só para a origem do app.

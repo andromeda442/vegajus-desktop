@@ -10,6 +10,7 @@ const { cuidarDaAtualizacao } = require('./atualizacao')
 const { lerEstado, lembrarEstado } = require('./estado-janela')
 const { montarMenu, menuDeContexto } = require('./menu')
 const { registrarEsquema } = require('./telas')
+const { destinoDoRetorno, enderecoNosArgumentos } = require('./retorno')
 
 const config = variante(nomeDaVariante)
 const PARTICAO = 'persist:vegajus'
@@ -24,6 +25,8 @@ const PREFERENCIAS = {
 }
 
 let principal = null
+// Retorno do Google que chegou antes de haver janela.
+let retorno = null
 
 // Sem DevTools na produção: também não aceita a depuração remota pela linha de comando.
 const depuracaoRemota = ['remote-debugging-port', 'remote-debugging-pipe'].some((nome) =>
@@ -39,7 +42,7 @@ function iniciar() {
   app.userAgentFallback = `${app.userAgentFallback} VegaJusDesktop/${app.getVersion()}`
   if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'br.com.vegajus.desktop' : process.execPath)
   // Fora do pacote, o registro apontaria para o Electron genérico.
-  if (app.isPackaged) app.setAsDefaultProtocolClient('vegajus')
+  if (app.isPackaged) app.setAsDefaultProtocolClient(config.esquema)
 
   const navegacao = criarNavegacao(config, PREFERENCIAS)
 
@@ -51,12 +54,12 @@ function iniciar() {
     })
   })
 
-  // Segunda abertura (no Windows o `vegajus://` também chega por aqui).
-  app.on('second-instance', trazerParaFrente)
-  // Mac: `vegajus://…`. Por enquanto só traz a janela; a fase 2 lê o endereço no login com Google.
-  app.on('open-url', (evento) => {
+  // `vegajus://…`: no Windows, pelos argumentos desta abertura ou da segunda; no Mac, por `open-url`.
+  if (process.platform !== 'darwin') retorno = destinoDoRetorno(enderecoNosArgumentos(process.argv, config), config)
+  app.on('second-instance', (_evento, argumentos) => receberEndereco(enderecoNosArgumentos(argumentos, config)))
+  app.on('open-url', (evento, endereco) => {
     evento.preventDefault()
-    if (app.isReady()) trazerParaFrente()
+    receberEndereco(endereco)
   })
   app.on('activate', trazerParaFrente)
   app.on('window-all-closed', () => {
@@ -99,8 +102,21 @@ function criarJanela() {
     for (const janela of BrowserWindow.getAllWindows()) janela.close()
   })
   cuidarDaConexao(principal, config)
-  // A falha é tratada em `cuidarDaConexao`.
-  principal.loadURL(config.inicio).catch(() => {})
+  abrir(retorno ?? config.inicio)
+  retorno = null
+}
+
+// A falha é tratada em `cuidarDaConexao`.
+function abrir(endereco) {
+  principal.loadURL(endereco).catch(() => {})
+}
+
+/** Retorno válido do Google abre a página que o conclui; qualquer outro endereço só traz a janela. */
+function receberEndereco(endereco) {
+  const destino = destinoDoRetorno(endereco, config)
+  if (destino && app.isReady() && principal) abrir(destino)
+  else if (destino) retorno = destino
+  trazerParaFrente()
 }
 
 function trazerParaFrente() {
