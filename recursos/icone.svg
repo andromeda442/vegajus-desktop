@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">
+<!-- Marca final do VegaJus (20/12/2026), sempre parada. O contorno que recorta o V e a bolinha tem a cor do fundo do ícone. -->
+<rect width="120" height="120" rx="26" fill="#0A0B0D"/>
+<g transform="translate(10.08 10.08) scale(1.56)">
+<circle cx="32" cy="32" r="30" stroke="#f4f1e8" stroke-width="1.4"/>
+<path d="M6.5 48A30 30 0 0 0 57.5 48A46 46 0 0 0 6.5 48Z" fill="#A4DE02"/>
+<polygon points="21.50,48.70 22.17,50.48 24.07,50.57 22.58,51.75 23.09,53.58 21.50,52.53 19.91,53.58 20.42,51.75 18.93,50.57 20.83,50.48" fill="#0A0B0D"/>
+<polygon points="32.00,50.70 32.67,52.48 34.57,52.57 33.08,53.75 33.59,55.58 32.00,54.53 30.41,55.58 30.92,53.75 29.43,52.57 31.33,52.48" fill="#0A0B0D"/>
+<polygon points="42.50,48.70 43.17,50.48 45.07,50.57 43.58,51.75 44.09,53.58 42.50,52.53 40.91,53.58 41.42,51.75 39.93,50.57 41.83,50.48" fill="#0A0B0D"/>
+<path d="M56.67 13.02A27 7.5 -24 0 1 7.33 34.98A27 7.5 -24 0 1 56.67 13.02Z" stroke="#A4DE02" stroke-width="1.8" opacity="0.38"/>
+<path d="M23.67 19.69A27 7.5 -24 0 1 56.67 13.02" stroke-linecap="butt" stroke="#A4DE02" stroke-width="1.8"/>
+<path d="M21 14L32 41L43 14" stroke="#0A0B0D" stroke-width="9.1" stroke-linejoin="round"/>
+<path d="M21 14L32 41L43 14" stroke="#f4f1e8" stroke-width="4.6" stroke-linejoin="round"/>
+<path d="M56.67 13.02A27 7.5 -24 0 1 7.33 34.98" stroke-linecap="butt" stroke="#A4DE02" stroke-width="1.8" opacity="0.38"/>
+<circle cx="56.67" cy="13.02" r="3" fill="#A4DE02" stroke="#0A0B0D" stroke-width="1.4"/>
+</g></svg>

@@ -41,7 +41,7 @@ npm run dist:mac
 npm run dist:win
 ```
 
-Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir do desenho usado no Android, fora deste repositório (precisa do `rsvg-convert`).
+Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir de `recursos/icone.svg` e de `recursos/icone-pequeno.svg`, a versão simplificada para menos de 48 px (só no Mac; precisa do `rsvg-convert`).
 
 ## Publicar uma versão
 

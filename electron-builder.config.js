@@ -29,7 +29,7 @@ module.exports = {
   },
   mac: {
     category: 'public.app-category.business',
-    icon: 'recursos/icone-mac.png',
+    icon: 'recursos/icone.icns',
     // Sem certificado: assinatura ad-hoc, sem a qual o Apple Silicon nem abre o app.
     identity: '-',
     hardenedRuntime: false,
@@ -45,7 +45,7 @@ module.exports = {
   },
   dmg: { title: '${productName} ${version}', sign: false },
   win: {
-    icon: 'recursos/icone.png',
+    icon: 'recursos/icone.ico',
     artifactName: '${productName}-${version}-windows-${arch}.${ext}'
   },
   nsis: {
