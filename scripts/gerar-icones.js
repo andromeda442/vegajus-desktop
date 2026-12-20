@@ -1,6 +1,6 @@
 'use strict'
-// Gera os ícones de recursos/ a partir de icone.svg e icone-pequeno.svg. Só roda no Mac: precisa do rsvg-convert
-// (librsvg) e do iconutil. Os arquivos gerados vão para o Git, e a esteira só os usa.
+// Gera os ícones de recursos/ a partir de icone.svg, icone-medio.svg e icone-pequeno.svg. Só roda no Mac: precisa do
+// rsvg-convert (librsvg) e do iconutil. Os arquivos gerados vão para o Git, e a esteira só os usa.
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
@@ -10,10 +10,13 @@ const { inflateSync } = require('node:zlib')
 const recursos = path.join(__dirname, '../recursos')
 const ler = nome => fs.readFileSync(path.join(recursos, nome), 'utf8')
 const completo = ler('icone.svg')
+const medio = ler('icone-medio.svg')
 const pequeno = ler('icone-pequeno.svg')
+// Abaixo de 32 px o degradê do V vira um cinza sujo: prata chapado.
+const minimo = pequeno.replace('url(#prata)', '#c3c9d1')
 
-// Abaixo de 48 px as estrelas e o anel viram borrão.
-const desenhoPara = lado => (lado < 48 ? pequeno : completo)
+// Abaixo de 48 px as estrelas e o anel viram borrão; em 48 e 64 o traço fino some.
+const desenhoPara = lado => (lado < 32 ? minimo : lado < 48 ? pequeno : lado <= 64 ? medio : completo)
 const png = (svg, lado) => execFileSync('rsvg-convert', ['-w', lado, '-h', lado], { input: svg, maxBuffer: 1 << 26 })
 // Grade do macOS: quadro de 824 px num arquivo de 1024 px, com margem transparente.
 const comMargem = svg => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" stroke-linecap="round">
