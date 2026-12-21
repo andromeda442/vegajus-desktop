@@ -19,7 +19,7 @@ const NA_TELA_MS = 30_000
  * atualização automática, então só avisa, com o botão que abre a página de download no navegador.
  */
 function cuidarDaAtualizacao(config, janelaPrincipal, abrirFora) {
-  if (!app.isPackaged) return
+  if (!app.isPackaged || !config.versaoNova) return
   const conferir =
     process.platform === 'darwin'
       ? avisoNoMac(config, janelaPrincipal, abrirFora)

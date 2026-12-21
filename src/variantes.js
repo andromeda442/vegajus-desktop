@@ -1,11 +1,37 @@
 'use strict'
 
 /**
- * Endereços de cada variante. O empacotador grava `variante` no package.json do app;
- * qualquer valor desconhecido cai na produção.
+ * Endereços e identidade de cada variante. O empacotador lê daqui o nome e o `appId` e grava `variante` no package.json
+ * do app; qualquer valor desconhecido cai na produção.
  */
+const USUARIO = {
+  nome: 'VegaJus',
+  appId: 'br.com.vegajus.desktop',
+  // Também é a pasta de instalação no Windows: dois apps com o mesmo pacote se sobrescreveriam.
+  pacote: 'vegajus-desktop',
+  // O site reconhece o app por este marcador no user agent.
+  marcador: 'VegaJusDesktop',
+  painel: false
+}
+
+/**
+ * "VegaJus Admin", o painel da plataforma. Só a origem do painel abre dentro; sem protocolo próprio, login da Meta,
+ * contador, abertura ao iniciar nem atualização sozinha: quem avisa de versão nova é o próprio painel.
+ */
+const PAINEL = {
+  nome: 'VegaJus Admin',
+  appId: 'br.com.vegajus.admin.desktop',
+  pacote: 'vegajus-admin-desktop',
+  marcador: 'VegaJusAdminDesktop',
+  painel: true,
+  origemApi: null,
+  versaoNova: null,
+  esquema: null
+}
+
 const VARIANTES = {
   producao: {
+    ...USUARIO,
     inicio: 'https://app.vegajus.com.br/',
     origemApp: 'https://app.vegajus.com.br',
     origemApi: 'https://api.vegajus.com.br',
@@ -14,6 +40,9 @@ const VARIANTES = {
     ferramentasDev: false
   },
   desenvolvimento: {
+    ...USUARIO,
+    nome: 'VegaJus Dev',
+    appId: 'br.com.vegajus.desktop.dev',
     inicio: 'http://localhost:5175/',
     origemApp: 'http://localhost:5175',
     origemApi: 'http://localhost:8080',
@@ -22,15 +51,41 @@ const VARIANTES = {
     // Próprio, para não disputar o `vegajus://` com o app instalado.
     esquema: 'vegajus-dev',
     ferramentasDev: true
+  },
+  admin: {
+    ...PAINEL,
+    inicio: 'https://admin.vegajus.com.br/',
+    origemApp: 'https://admin.vegajus.com.br',
+    ferramentasDev: false
+  },
+  adminDesenvolvimento: {
+    ...PAINEL,
+    nome: 'VegaJus Admin Dev',
+    appId: 'br.com.vegajus.admin.desktop.dev',
+    pacote: 'vegajus-admin-desktop-dev',
+    inicio: 'http://admin.localhost:5175/',
+    origemApp: 'http://admin.localhost:5175',
+    ferramentasDev: true
   }
 }
 
-/** `VEGAJUS_DEV_ORIGEM=http://localhost:<porta>` aponta a variante de desenvolvimento para outro servidor local. */
+/** `VEGAJUS_DEV_ORIGEM=http://localhost:<porta>` (no painel, `http://admin.localhost:<porta>`) aponta a variante de desenvolvimento para outro servidor local. */
 function variante(nome, ambiente = process.env) {
-  if (nome !== 'desenvolvimento') return VARIANTES.producao
+  const escolhida = Object.hasOwn(VARIANTES, nome ?? '') ? VARIANTES[nome] : VARIANTES.producao
+  if (!escolhida.ferramentasDev) return escolhida
   const origem = ambiente.VEGAJUS_DEV_ORIGEM
-  if (!/^http:\/\/localhost:\d{1,5}$/.test(origem ?? '')) return VARIANTES.desenvolvimento
-  return { ...VARIANTES.desenvolvimento, inicio: `${origem}/`, origemApp: origem }
+  const formato = escolhida.painel ? /^http:\/\/admin\.localhost:\d{1,5}$/ : /^http:\/\/localhost:\d{1,5}$/
+  if (!formato.test(origem ?? '')) return escolhida
+  return { ...escolhida, inicio: `${origem}/`, origemApp: origem }
 }
 
-module.exports = { variante }
+/**
+ * User agent do app. O Electron já inclui o nome do app sem espaços: no painel seria `VegaJusAdmin/<versão>`, o marcador
+ * do app Android dele, e o site o trataria como celular.
+ */
+function agente(padrao, config, versao) {
+  const base = config.painel ? padrao.replace(/\bVegaJus\w*\/\S+\s*/g, '') : padrao
+  return `${base} ${config.marcador}/${versao}`
+}
+
+module.exports = { variante, agente, VARIANTES }

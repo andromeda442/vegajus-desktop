@@ -24,6 +24,8 @@ npm start
 |---|---|---|---|---|---|
 | `desenvolvimento` | `http://localhost:5175` | `http://localhost:8080` | `vegajus-dev://` | sim | VegaJus Dev |
 | `producao` | `https://app.vegajus.com.br` | `https://api.vegajus.com.br` | `vegajus://` | não | VegaJus |
+| `adminDesenvolvimento` | `http://admin.localhost:5175` | não abre | não tem | sim | VegaJus Admin Dev |
+| `admin` | `https://admin.vegajus.com.br` | não abre | não tem | não | VegaJus Admin |
 
 Os endereços ficam em `src/variantes.js`. O empacotador grava a variante no `package.json` do app; valor desconhecido cai na produção. Cada variante tem seus próprios dados e protocolo.
 
@@ -42,6 +44,28 @@ npm run dist:win
 ```
 
 Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir de `recursos/icone.svg`, de `recursos/icone-medio.svg` (traço intermediário, para 48 e 64 px) e de `recursos/icone-pequeno.svg` (simplificada, para menos de 48 px). Só no Mac; precisa do `rsvg-convert`.
+
+## VegaJus Admin
+
+O painel da plataforma, com nome, ícone, pasta de instalação e dados próprios: convive com o app do usuário. Usa o mesmo código e as mesmas travas, com menos recursos: só a origem do painel abre dentro, e não há protocolo próprio, janela da Meta, contador, "Abrir ao iniciar" nem atualização sozinha. O user agent leva `VegaJusAdminDesktop/<versão>`; por ele o painel esconde a passkey, que o Electron não faz, e avisa de versão nova.
+
+```bash
+npm run dist:admin:dev
+```
+
+```bash
+npm run dist:admin:mac && npm run dist:admin:win
+```
+
+A versão é `versaoPainel`, no `package.json`, independente da do app do usuário. Saída em `dist/admin/`. **Não crie tag nem Release para ele:** o painel só é baixado dentro do próprio painel. Os arquivos vão para o armazenamento privado:
+
+```bash
+AWS_PROFILE=vegajus VEGAJUS_BUCKET=<bucket> node scripts/enviar-painel.js s3 dist/admin/*.dmg dist/admin/*.exe
+```
+
+Com `local` no lugar de `s3`, vão para a pasta do servidor de teste (`STORAGE_LOCAL_DIR` troca a pasta). O script aceita também o `VegaJus-Admin-<versão>.apk` do `vegajus-app`. Ele não troca o conteúdo de uma versão já enviada; para voltar atrás, envie de novo os arquivos da anterior.
+
+A esteira não testa o instalador do painel no Windows: abra-o num computador de verdade antes de confiar nele.
 
 ## Publicar uma versão
 

@@ -1,7 +1,7 @@
 'use strict'
 const { BrowserWindow, Menu, app, dialog, session } = require('electron')
 const { variante: nomeDaVariante } = require('../package.json')
-const { variante } = require('./variantes')
+const { agente, variante } = require('./variantes')
 const { criarNavegacao } = require('./navegacao')
 const { restringirPermissoes } = require('./permissoes')
 const { cuidarDosDownloads } = require('./downloads')
@@ -40,11 +40,11 @@ else iniciar()
 function iniciar() {
   registrarEsquema()
   app.enableSandbox()
-  manterContagemEmSegundoPlano()
-  app.userAgentFallback = `${app.userAgentFallback} VegaJusDesktop/${app.getVersion()}`
-  if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? 'br.com.vegajus.desktop' : process.execPath)
+  if (!config.painel) manterContagemEmSegundoPlano()
+  app.userAgentFallback = agente(app.userAgentFallback, config, app.getVersion())
+  if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? config.appId : process.execPath)
   // Fora do pacote, o registro apontaria para o Electron genérico.
-  if (app.isPackaged) app.setAsDefaultProtocolClient(config.esquema)
+  if (app.isPackaged && config.esquema) app.setAsDefaultProtocolClient(config.esquema)
 
   const navegacao = criarNavegacao(config, PREFERENCIAS)
 
@@ -75,7 +75,7 @@ function iniciar() {
     // No Mac o corretor é o do sistema, que reconhece o idioma sozinho.
     if (process.platform !== 'darwin') sessao.setSpellCheckerLanguages(['pt-BR'])
     app.setAboutPanelOptions({
-      applicationName: 'VegaJus',
+      applicationName: config.nome,
       applicationVersion: app.getVersion(),
       copyright: 'VegaJus'
     })
@@ -91,13 +91,13 @@ function criarJanela() {
     ...limites,
     minWidth: 480,
     minHeight: 480,
-    title: 'VegaJus',
+    title: config.nome,
     backgroundColor: '#0A0B0D',
     webPreferences: PREFERENCIAS
   })
   if (maximizada) principal.maximize()
   lembrarEstado(principal)
-  mostrarNaoLidas(principal)
+  if (!config.painel) mostrarNaoLidas(principal)
   principal.on('page-title-updated', (evento) => evento.preventDefault())
   principal.on('closed', () => {
     principal = null

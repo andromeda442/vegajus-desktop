@@ -93,12 +93,14 @@ const LIBERADAS = new Set([
   'notifications',
   'fullscreen'
 ])
+/** O painel não grava, não localiza e não notifica: só copia e abre o vídeo da Academy em tela cheia. */
+const LIBERADAS_NO_PAINEL = new Set(['clipboard-read', 'clipboard-sanitized-write', 'fullscreen'])
 /** Player da Academy (`YoutubePlayer`, no web client): o pedido de tela cheia vem do iframe, não do app. */
 const ORIGEM_PLAYER = 'https://www.youtube-nocookie.com'
 
 /** Só a origem do app pede permissão; a exceção é a tela cheia do player dentro de uma página do app. */
 function permitida(permissao, origem, pagina, config) {
-  if (!LIBERADAS.has(permissao)) return false
+  if (!(config.painel ? LIBERADAS_NO_PAINEL : LIBERADAS).has(permissao)) return false
   if (mesmaOrigem(origem, config.origemApp)) return true
   return (
     permissao === 'fullscreen' &&

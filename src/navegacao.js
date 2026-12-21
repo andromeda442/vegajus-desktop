@@ -41,7 +41,7 @@ function criarNavegacao(config, preferencias) {
 
     conteudo.setWindowOpenHandler(({ url, features }) => {
       const emBranco = ehJanelaEmBranco(url)
-      const meta = ehLoginDaMeta(url) && ehInterno(conteudo.getURL(), config)
+      const meta = !config.painel && ehLoginDaMeta(url) && ehInterno(conteudo.getURL(), config)
       if (!emBranco && !meta && !ehInterno(url, config)) {
         abrirFora(url)
         return { action: 'deny' }

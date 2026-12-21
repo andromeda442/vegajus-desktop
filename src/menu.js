@@ -13,15 +13,14 @@ function montarMenu(config, abrirFora) {
           {
             label: app.name,
             submenu: [
-              { role: 'about', label: 'Sobre o VegaJus' },
+              { role: 'about', label: `Sobre o ${config.nome}` },
               separador,
-              itemAbrirAoIniciar(),
-              separador,
-              { role: 'hide', label: 'Ocultar VegaJus' },
+              ...(config.painel ? [] : [itemAbrirAoIniciar(), separador]),
+              { role: 'hide', label: `Ocultar ${config.nome}` },
               { role: 'hideOthers', label: 'Ocultar outros' },
               { role: 'unhide', label: 'Mostrar tudo' },
               separador,
-              { role: 'quit', label: 'Encerrar VegaJus' }
+              { role: 'quit', label: `Encerrar ${config.nome}` }
             ]
           }
         ]
@@ -75,20 +74,28 @@ function montarMenu(config, abrirFora) {
         { role: 'close', label: 'Fechar janela' },
         ...(mac
           ? [separador, { role: 'front', label: 'Trazer tudo para a frente' }]
-          : [separador, itemAbrirAoIniciar()])
+          : config.painel
+            ? []
+            : [separador, itemAbrirAoIniciar()])
       ]
     },
     {
       label: 'Ajuda',
       role: 'help',
       submenu: [
-        { label: `VegaJus ${app.getVersion()}`, enabled: false },
-        { label: 'Baixar a versão mais recente', click: () => abrirFora(PAGINA_DE_DOWNLOAD) },
+        { label: `${config.nome} ${app.getVersion()}`, enabled: false },
+        // Os instaladores do painel só existem dentro dele, com o login feito.
+        config.painel
+          ? {
+              label: 'Baixar a versão mais recente',
+              click: (_item, janela) => conteudo(janela)?.loadURL(`${config.origemApp}/seguranca`).catch(() => {})
+            }
+          : { label: 'Baixar a versão mais recente', click: () => abrirFora(PAGINA_DE_DOWNLOAD) },
         { label: 'Site do VegaJus', click: () => abrirFora('https://vegajus.com.br/') }
       ]
     }
   ])
-  acompanharSistema(menu)
+  if (!config.painel) acompanharSistema(menu)
   return menu
 }
 

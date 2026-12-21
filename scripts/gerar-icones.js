@@ -12,50 +12,73 @@ const ler = nome => fs.readFileSync(path.join(recursos, nome), 'utf8')
 const completo = ler('icone.svg')
 const medio = ler('icone-medio.svg')
 const pequeno = ler('icone-pequeno.svg')
-// Abaixo de 32 px o degradê do V vira um cinza sujo: prata chapado.
-const minimo = pequeno.replace('url(#prata)', '#c3c9d1')
 
-// Abaixo de 48 px as estrelas e o anel viram borrão; em 48 e 64 o traço fino some.
-const desenhoPara = lado => (lado < 32 ? minimo : lado < 48 ? pequeno : lado <= 64 ? medio : completo)
-const png = (svg, lado) => execFileSync('rsvg-convert', ['-w', lado, '-h', lado], { input: svg, maxBuffer: 1 << 26 })
-// Grade do macOS: quadro de 824 px num arquivo de 1024 px, com margem transparente.
-const comMargem = svg => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" stroke-linecap="round">
-<g transform="translate(100 100) scale(${824 / 120})">${svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '')}</g></svg>`
+/** Cores do app do painel, as do APK dele: fundo musgo, horizonte em grafite, estrelas em verde-limão, órbita em creme. */
+const doPainel = svg =>
+  svg
+    .replace(/(<polygon[^>]*fill=")#0A0B0D/g, '$1@estrela')
+    .replace(/(<path[^>]*Z" fill=")#A4DE02/g, '$1#2A2D33')
+    .replaceAll('#A4DE02', '#F4F1E8')
+    .replaceAll('#0A0B0D', '#627D01')
+    .replaceAll('@estrela', '#A4DE02')
 
-fs.writeFileSync(path.join(recursos, 'icone.png'), png(completo, 1024))
-fs.writeFileSync(path.join(recursos, 'icone-mac.png'), png(comMargem(completo), 1024))
+gerar(recursos, completo, medio, pequeno)
+// O APK do painel usa o traço intermediário em todos os tamanhos: o fino some sobre o musgo.
+gerar(path.join(recursos, 'painel'), doPainel(medio), doPainel(medio), doPainel(pequeno))
 
-const conjunto = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'icone-')), 'icone.iconset')
-fs.mkdirSync(conjunto)
-// O menor arquivo do Mac tem 64 px: com um de 16 ou 32, o macOS 26 põe o ícone dentro de uma moldura clara. Os
-// tamanhos menores saem da redução desse (em tela Retina), por isso ele já é o simplificado.
-fs.writeFileSync(path.join(conjunto, 'icon_32x32@2x.png'), png(comMargem(pequeno), 64))
-for (const lado of [128, 256, 512]) {
-  fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}.png`), png(comMargem(completo), lado))
-  fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}@2x.png`), png(comMargem(completo), lado * 2))
+function gerar(pasta, completo, medio, pequeno) {
+  fs.mkdirSync(pasta, { recursive: true })
+  // Abaixo de 32 px o degradê do V vira um cinza sujo: prata chapado.
+  const minimo = pequeno.replace('url(#prata)', '#c3c9d1')
+
+  // Abaixo de 48 px as estrelas e o anel viram borrão; em 48 e 64 o traço fino some.
+  const desenhoPara = lado => (lado < 32 ? minimo : lado < 48 ? pequeno : lado <= 64 ? medio : completo)
+  fs.writeFileSync(path.join(pasta, 'icone.png'), png(completo, 1024))
+  fs.writeFileSync(path.join(pasta, 'icone-mac.png'), png(comMargem(completo), 1024))
+
+  const conjunto = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'icone-')), 'icone.iconset')
+  fs.mkdirSync(conjunto)
+  // O menor arquivo do Mac tem 64 px: com um de 16 ou 32, o macOS 26 põe o ícone dentro de uma moldura clara. Os
+  // tamanhos menores saem da redução desse (em tela Retina), por isso ele já é o simplificado.
+  fs.writeFileSync(path.join(conjunto, 'icon_32x32@2x.png'), png(comMargem(pequeno), 64))
+  for (const lado of [128, 256, 512]) {
+    fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}.png`), png(comMargem(completo), lado))
+    fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}@2x.png`), png(comMargem(completo), lado * 2))
+  }
+  execFileSync('iconutil', ['-c', 'icns', conjunto, '-o', path.join(pasta, 'icone.icns')])
+
+  // O instalador do Windows (NSIS) só aceita PNG dentro do .ico no tamanho 256; os menores vão como bitmap.
+  const tamanhos = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+  const imagens = tamanhos.map(lado => {
+    const imagem = png(desenhoPara(lado), lado)
+    return lado === 256 ? imagem : bitmap(imagem, lado)
+  })
+  const cabecalho = Buffer.alloc(6 + 16 * tamanhos.length)
+  cabecalho.writeUInt16LE(1, 2)
+  cabecalho.writeUInt16LE(tamanhos.length, 4)
+  let posicao = cabecalho.length
+  tamanhos.forEach((lado, i) => {
+    const entrada = 6 + 16 * i
+    cabecalho[entrada] = cabecalho[entrada + 1] = lado % 256
+    cabecalho.writeUInt16LE(1, entrada + 4)
+    cabecalho.writeUInt16LE(32, entrada + 6)
+    cabecalho.writeUInt32LE(imagens[i].length, entrada + 8)
+    cabecalho.writeUInt32LE(posicao, entrada + 12)
+    posicao += imagens[i].length
+  })
+  fs.writeFileSync(path.join(pasta, 'icone.ico'), Buffer.concat([cabecalho, ...imagens]))
 }
-execFileSync('iconutil', ['-c', 'icns', conjunto, '-o', path.join(recursos, 'icone.icns')])
 
-// O instalador do Windows (NSIS) só aceita PNG dentro do .ico no tamanho 256; os menores vão como bitmap.
-const tamanhos = [16, 20, 24, 32, 40, 48, 64, 128, 256]
-const imagens = tamanhos.map(lado => {
-  const imagem = png(desenhoPara(lado), lado)
-  return lado === 256 ? imagem : bitmap(imagem, lado)
-})
-const cabecalho = Buffer.alloc(6 + 16 * tamanhos.length)
-cabecalho.writeUInt16LE(1, 2)
-cabecalho.writeUInt16LE(tamanhos.length, 4)
-let posicao = cabecalho.length
-tamanhos.forEach((lado, i) => {
-  const entrada = 6 + 16 * i
-  cabecalho[entrada] = cabecalho[entrada + 1] = lado % 256
-  cabecalho.writeUInt16LE(1, entrada + 4)
-  cabecalho.writeUInt16LE(32, entrada + 6)
-  cabecalho.writeUInt32LE(imagens[i].length, entrada + 8)
-  cabecalho.writeUInt32LE(posicao, entrada + 12)
-  posicao += imagens[i].length
-})
-fs.writeFileSync(path.join(recursos, 'icone.ico'), Buffer.concat([cabecalho, ...imagens]))
+/** PNG do desenho no tamanho pedido. */
+function png(svg, lado) {
+  return execFileSync('rsvg-convert', ['-w', lado, '-h', lado], { input: svg, maxBuffer: 1 << 26 })
+}
+
+/** Grade do macOS: quadro de 824 px num arquivo de 1024 px, com margem transparente. */
+function comMargem(svg) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" stroke-linecap="round">
+<g transform="translate(100 100) scale(${824 / 120})">${svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '')}</g></svg>`
+}
 
 /** Bitmap de 32 bits no formato do .ico: BGRA de baixo para cima, seguido da máscara (vazia, vale o alfa). */
 function bitmap(imagem, lado) {

@@ -7,6 +7,7 @@
   "author": "VegaJus <contato@vegajus.com.br>",
   "homepage": "https://vegajus.com.br",
   "main": "src/main.js",
+  "versaoPainel": "1.0.0",
   "variante": "desenvolvimento",
   "engines": {
     "node": ">=22.13"
@@ -18,7 +19,10 @@
     "selos": "node scripts/gerar-selos.js",
     "dist:dev": "VARIANTE=desenvolvimento electron-builder --config electron-builder.config.js --mac dir --arm64 --publish never",
     "dist:mac": "VARIANTE=producao electron-builder --config electron-builder.config.js --mac dmg --arm64 --x64 --publish never",
-    "dist:win": "VARIANTE=producao electron-builder --config electron-builder.config.js --win nsis --x64 --publish never"
+    "dist:win": "VARIANTE=producao electron-builder --config electron-builder.config.js --win nsis --x64 --publish never",
+    "dist:admin:dev": "VARIANTE=adminDesenvolvimento electron-builder --config electron-builder.config.js --mac dir --arm64 --publish never",
+    "dist:admin:mac": "VARIANTE=admin electron-builder --config electron-builder.config.js --mac dmg --arm64 --x64 --publish never",
+    "dist:admin:win": "VARIANTE=admin electron-builder --config electron-builder.config.js --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.8.2",

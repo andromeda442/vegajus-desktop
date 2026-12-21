@@ -20,7 +20,7 @@ const LIMITE = 2048
 
 /** Página do app que conclui o retorno, ou `null` quando o endereço não é um retorno válido. */
 function destinoDoRetorno(endereco, config) {
-  if (typeof endereco !== 'string' || endereco.length > LIMITE) return null
+  if (!config.esquema || typeof endereco !== 'string' || endereco.length > LIMITE) return null
   let url
   try {
     url = new URL(endereco)
@@ -44,6 +44,7 @@ function destinoDoRetorno(endereco, config) {
 
 /** No Windows o endereço chega como argumento da linha de comando. */
 function enderecoNosArgumentos(argumentos, config) {
+  if (!config.esquema) return null
   return argumentos.find((argumento) => argumento.toLowerCase().startsWith(`${config.esquema}:`)) ?? null
 }
 
