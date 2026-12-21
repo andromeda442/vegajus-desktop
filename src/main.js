@@ -94,7 +94,7 @@ function criarJanela() {
     minWidth: 480,
     minHeight: 480,
     title: config.nome,
-    backgroundColor: '#0A0B0D',
+    backgroundColor: '#2A2D33',
     // Só esta janela fala com a casca; as que o site abre ficam sem ponte.
     webPreferences: temDigital(config) ? { ...PREFERENCIAS, preload: PRELOAD } : PREFERENCIAS
   })

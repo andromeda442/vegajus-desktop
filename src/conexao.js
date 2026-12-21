@@ -19,7 +19,7 @@ function cuidarDaConexao(janela, config) {
   async function mostrar(motivo) {
     if (!tela) {
       tela = criarTela('sem-conexao.html', config)
-      tela.setBackgroundColor('#0A0B0D')
+      tela.setBackgroundColor('#2A2D33')
       ocupar()
       janela.contentView.addChildView(tela)
       janela.on('resize', ocupar)

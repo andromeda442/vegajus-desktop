@@ -13,12 +13,10 @@ const completo = ler('icone.svg')
 const medio = ler('icone-medio.svg')
 const pequeno = ler('icone-pequeno.svg')
 
-/** App do painel: a mesma marca sobre o musgo do APK dele. O V segue em prata; a estrela e os raios, em verde-limão. */
-const doPainel = svg => svg.replaceAll('#2A2D33', '#627D01')
-
 gerar(recursos, completo, medio, pequeno)
-// O painel usa o traço mais forte também nos tamanhos grandes: os raios finos somem sobre o musgo.
-gerar(path.join(recursos, 'painel'), doPainel(medio), doPainel(medio), doPainel(pequeno))
+// O app do painel usa o mesmo ícone: todo ícone da marca tem fundo grafite (Elias, 21/12/2026). A pasta própria fica
+// para o empacotador do painel e para uma diferença futura.
+gerar(path.join(recursos, 'painel'), completo, medio, pequeno)
 
 function gerar(pasta, completo, medio, pequeno) {
   fs.mkdirSync(pasta, { recursive: true })
