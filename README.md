@@ -43,7 +43,7 @@ npm run dist:mac
 npm run dist:win
 ```
 
-Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir de `recursos/icone.svg`, de `recursos/icone-medio.svg` (traço intermediário, para 48 e 64 px) e de `recursos/icone-pequeno.svg` (simplificada, para menos de 48 px). Só no Mac; precisa do `rsvg-convert`.
+Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir de `recursos/icone.svg` (marca "Estrela distante" com os raios finos, para 512 px ou mais), de `recursos/icone-medio.svg` (raios mais fortes, de 48 a 511 px) e de `recursos/icone-pequeno.svg` (desenho do ícone da aba, para menos de 48 px). Os três vêm dos mestres de `handoffs/logo-estrela/` do workspace. Só no Mac; precisa do `rsvg-convert`.
 
 ## VegaJus Admin
 

@@ -13,27 +13,20 @@ const completo = ler('icone.svg')
 const medio = ler('icone-medio.svg')
 const pequeno = ler('icone-pequeno.svg')
 
-/** Cores do app do painel, as do APK dele: fundo musgo, horizonte em grafite, estrelas em verde-limão, órbita em creme. */
-const doPainel = svg =>
-  svg
-    .replace(/(<polygon[^>]*fill=")#2A2D33/g, '$1@estrela')
-    // O fundo antes do horizonte, que passa a ter a mesma cor que o fundo tinha.
-    .replaceAll('#2A2D33', '#627D01')
-    .replace(/(<path[^>]*Z" fill=")#A4DE02/g, '$1#2A2D33')
-    .replaceAll('#A4DE02', '#F4F1E8')
-    .replaceAll('@estrela', '#A4DE02')
+/** App do painel: a mesma marca sobre o musgo do APK dele. O V segue em prata; a estrela e os raios, em verde-limão. */
+const doPainel = svg => svg.replaceAll('#2A2D33', '#627D01')
 
 gerar(recursos, completo, medio, pequeno)
-// O APK do painel usa o traço intermediário em todos os tamanhos: o fino some sobre o musgo.
+// O painel usa o traço mais forte também nos tamanhos grandes: os raios finos somem sobre o musgo.
 gerar(path.join(recursos, 'painel'), doPainel(medio), doPainel(medio), doPainel(pequeno))
 
 function gerar(pasta, completo, medio, pequeno) {
   fs.mkdirSync(pasta, { recursive: true })
   // Abaixo de 32 px o degradê do V vira um cinza sujo: prata chapado.
-  const minimo = pequeno.replace('url(#prata)', '#c3c9d1')
+  const minimo = pequeno.replace('url(#vjp)', '#c3c9d1')
 
-  // Abaixo de 48 px as estrelas e o anel viram borrão; em 48 e 64 o traço fino some.
-  const desenhoPara = lado => (lado < 32 ? minimo : lado < 48 ? pequeno : lado <= 64 ? medio : completo)
+  // Os raios finos só aparecem de 512 px para cima; abaixo de 48 px fica o desenho do ícone da aba.
+  const desenhoPara = lado => (lado < 32 ? minimo : lado < 48 ? pequeno : lado < 512 ? medio : completo)
   fs.writeFileSync(path.join(pasta, 'icone.png'), png(completo, 1024))
   fs.writeFileSync(path.join(pasta, 'icone-mac.png'), png(comMargem(completo), 1024))
 
@@ -42,9 +35,12 @@ function gerar(pasta, completo, medio, pequeno) {
   // O menor arquivo do Mac tem 64 px: com um de 16 ou 32, o macOS 26 põe o ícone dentro de uma moldura clara. Os
   // tamanhos menores saem da redução desse (em tela Retina), por isso ele já é o simplificado.
   fs.writeFileSync(path.join(conjunto, 'icon_32x32@2x.png'), png(comMargem(pequeno), 64))
+  // Cada arquivo do Mac recebe o desenho do seu tamanho real. O quadro ocupa 824/1024 do arquivo.
   for (const lado of [128, 256, 512]) {
-    fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}.png`), png(comMargem(completo), lado))
-    fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}@2x.png`), png(comMargem(completo), lado * 2))
+    for (const [sufixo, real] of [['', lado], ['@2x', lado * 2]]) {
+      const desenho = desenhoPara(Math.round((real * 824) / 1024))
+      fs.writeFileSync(path.join(conjunto, `icon_${lado}x${lado}${sufixo}.png`), png(comMargem(desenho), real))
+    }
   }
   execFileSync('iconutil', ['-c', 'icns', conjunto, '-o', path.join(pasta, 'icone.icns')])
 
@@ -78,7 +74,7 @@ function png(svg, lado) {
 /** Grade do macOS: quadro de 824 px num arquivo de 1024 px, com margem transparente. */
 function comMargem(svg) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" stroke-linecap="round">
-<g transform="translate(100 100) scale(${824 / 120})">${svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '')}</g></svg>`
+<g transform="translate(100 100) scale(${824 / 120}) translate(7.5 9)">${svg.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '')}</g></svg>`
 }
 
 /** Bitmap de 32 bits no formato do .ico: BGRA de baixo para cima, seguido da máscara (vazia, vale o alfa). */

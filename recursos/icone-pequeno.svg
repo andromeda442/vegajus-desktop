@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">
-<!-- Versão simplificada para menos de 48 px, onde as estrelas e o anel viram borrão: só o círculo, o V e o horizonte, com traços mais grossos. -->
-<rect width="120" height="120" rx="26" fill="#2A2D33"/>
-<g transform="translate(8.8 8.8) scale(1.6)">
-<defs><linearGradient id="prata" gradientUnits="userSpaceOnUse" x1="18" y1="12" x2="46" y2="42"><stop offset="0" stop-color="#f7f8fa"/><stop offset="0.28" stop-color="#aab2bc"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="0.72" stop-color="#8d96a1"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient></defs>
-<path d="M6.5 45A30 30 0 0 0 57.5 45A46 46 0 0 0 6.5 45Z" fill="#A4DE02"/>
-<circle cx="32" cy="32" r="29" stroke="#f4f1e8" stroke-width="4"/>
-<path d="M20.5 16L32 43L43.5 16" stroke="#2A2D33" stroke-width="14" stroke-linejoin="round"/>
-<path d="M20.5 16L32 43L43.5 16" stroke="url(#prata)" stroke-width="7.5" stroke-linejoin="round"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.5 -9 120 120" fill="none" stroke-linecap="round">
+<!-- Ícone da aba (vegajus-mark-estrela-favicon.svg), para menos de 48 px: só o V, a estrela e os três raios de baixo, mais grossos. Fundo trocado para o grafite dos ícones. -->
+<defs><linearGradient id="vjp" gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="106" y2="100"><stop offset="0" stop-color="#f7f8fa"/><stop offset="0.28" stop-color="#aab2bc"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="0.74" stop-color="#8d96a1"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient></defs>
+<rect x="-7.5" y="-9" width="120" height="120" rx="26" fill="#2A2D33"/>
+<g transform="translate(52.5 51) scale(0.86) translate(-52.5 -51)"><g stroke="#A4DE02" stroke-width="2.6" opacity="0.8"><line x1="60" y1="60" x2="98" y2="98"/><line x1="60" y1="60" x2="22" y2="98"/><line x1="60" y1="60" x2="60" y2="88"/></g><path d="M30 30L60 60L98 22" stroke="url(#vjp)" stroke-width="9" stroke-linejoin="round"/><polygon points="12.00,-1.00 14.26,9.74 25.00,12.00 14.26,14.26 12.00,25.00 9.74,14.26 -1.00,12.00 9.74,9.74" fill="#A4DE02"/></g>
+</svg>

@@ -1,17 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">
-<!-- Traço intermediário, para 48 e 64 px, onde o traço fino de icone.svg some. O resto é igual. -->
-<rect width="120" height="120" rx="26" fill="#2A2D33"/>
-<g transform="translate(10.08 10.08) scale(1.56)">
-<defs><linearGradient id="prata" gradientUnits="userSpaceOnUse" x1="18" y1="12" x2="46" y2="42"><stop offset="0" stop-color="#f7f8fa"/><stop offset="0.28" stop-color="#aab2bc"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="0.72" stop-color="#8d96a1"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient></defs>
-<circle cx="32" cy="32" r="30" stroke="#f4f1e8" stroke-width="1.1"/>
-<path d="M6.5 48A30 30 0 0 0 57.5 48A46 46 0 0 0 6.5 48Z" fill="#A4DE02"/>
-<polygon points="21.50,48.70 22.17,50.48 24.07,50.57 22.58,51.75 23.09,53.58 21.50,52.53 19.91,53.58 20.42,51.75 18.93,50.57 20.83,50.48" fill="#2A2D33"/>
-<polygon points="32.00,50.70 32.67,52.48 34.57,52.57 33.08,53.75 33.59,55.58 32.00,54.53 30.41,55.58 30.92,53.75 29.43,52.57 31.33,52.48" fill="#2A2D33"/>
-<polygon points="42.50,48.70 43.17,50.48 45.07,50.57 43.58,51.75 44.09,53.58 42.50,52.53 40.91,53.58 41.42,51.75 39.93,50.57 41.83,50.48" fill="#2A2D33"/>
-<path d="M56.67 13.02A27 7.5 -24 0 1 7.33 34.98A27 7.5 -24 0 1 56.67 13.02Z" stroke="#A4DE02" stroke-width="1.2" opacity="0.38"/>
-<path d="M23.67 19.69A27 7.5 -24 0 1 56.67 13.02" stroke-linecap="butt" stroke="#A4DE02" stroke-width="1.2"/>
-<path d="M21 14L32 41L43 14" stroke="#2A2D33" stroke-width="7.2" stroke-linejoin="round"/>
-<path d="M21 14L32 41L43 14" stroke="url(#prata)" stroke-width="3.2" stroke-linejoin="round"/>
-<path d="M56.67 13.02A27 7.5 -24 0 1 7.33 34.98" stroke-linecap="butt" stroke="#A4DE02" stroke-width="1.2" opacity="0.38"/>
-<circle cx="56.67" cy="13.02" r="2.6" fill="#A4DE02" stroke="#2A2D33" stroke-width="1.4"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7.5 -9 120 120" fill="none" stroke-linecap="round">
+<!-- Traço mais forte (vegajus-mark-estrela-pequena.svg), de 48 a 256 px, onde os raios finos de icone.svg somem. Mesma moldura. -->
+<defs><linearGradient id="vjp" gradientUnits="userSpaceOnUse" x1="14" y1="10" x2="106" y2="100"><stop offset="0" stop-color="#f7f8fa"/><stop offset="0.28" stop-color="#aab2bc"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="0.74" stop-color="#8d96a1"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient></defs>
+<rect x="-7.5" y="-9" width="120" height="120" rx="26" fill="#2A2D33"/>
+<g transform="translate(52.5 51) scale(0.86) translate(-52.5 -51)"><g stroke="#A4DE02" stroke-width="1.8" opacity="0.75"><line x1="60" y1="60" x2="60" y2="32"/><line x1="60" y1="60" x2="60" y2="88"/><line x1="60" y1="60" x2="32" y2="60"/><line x1="60" y1="60" x2="88" y2="60"/><line x1="60" y1="60" x2="98" y2="98"/><line x1="60" y1="60" x2="22" y2="98"/></g><path d="M30 30L60 60L98 22" stroke="url(#vjp)" stroke-width="7" stroke-linejoin="round"/><polygon points="12.00,1.50 13.84,10.16 22.50,12.00 13.84,13.84 12.00,22.50 10.16,13.84 1.50,12.00 10.16,10.16" fill="#A4DE02"/></g>
+</svg>
