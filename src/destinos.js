@@ -23,6 +23,11 @@ function ehInterno(endereco, config) {
   return url.origin === config.origemApp || url.origin === config.origemApi
 }
 
+/** Página do site em si, sem a API nem conteúdo `blob:`: a única que pode pedir a digital à casca. */
+function doApp(endereco, config) {
+  return /^https?:/.test(endereco) && mesmaOrigem(endereco, config.origemApp)
+}
+
 /** Janela em branco que o próprio app preenche em seguida (relatório, pagamento, Google Docs). */
 function ehJanelaEmBranco(endereco) {
   return endereco === '' || endereco === 'about:blank'
@@ -114,6 +119,7 @@ module.exports = {
   PAGINA_DE_DOWNLOAD,
   ehDaAtualizacao,
   mesmaOrigem,
+  doApp,
   ehInterno,
   ehJanelaEmBranco,
   enderecoExterno,

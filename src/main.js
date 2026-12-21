@@ -10,6 +10,7 @@ const { cuidarDaAtualizacao } = require('./atualizacao')
 const { lerEstado, lembrarEstado } = require('./estado-janela')
 const { montarMenu, menuDeContexto } = require('./menu')
 const { mostrarNaoLidas, manterContagemEmSegundoPlano } = require('./contador')
+const { cuidarDaDigital, temDigital, PRELOAD } = require('./digital-ipc')
 const { registrarEsquema } = require('./telas')
 const { destinoDoRetorno, enderecoNosArgumentos } = require('./retorno')
 
@@ -80,6 +81,7 @@ function iniciar() {
       copyright: 'VegaJus'
     })
     Menu.setApplicationMenu(montarMenu(config, navegacao.abrirFora))
+    cuidarDaDigital(config, () => principal)
     criarJanela()
     cuidarDaAtualizacao(config, () => principal, navegacao.abrirFora)
   })
@@ -93,7 +95,8 @@ function criarJanela() {
     minHeight: 480,
     title: config.nome,
     backgroundColor: '#0A0B0D',
-    webPreferences: PREFERENCIAS
+    // Só esta janela fala com a casca; as que o site abre ficam sem ponte.
+    webPreferences: temDigital(config) ? { ...PREFERENCIAS, preload: PRELOAD } : PREFERENCIAS
   })
   if (maximizada) principal.maximize()
   lembrarEstado(principal)

@@ -123,6 +123,18 @@ Quem notifica é o site, pela API `Notification` da web, só quando o user agent
 - Na primeira mensagem o Mac pergunta se o VegaJus pode notificar. Para silenciar, Ajustes do Sistema › Notificações.
 - Com a janela fechada no Mac (app ainda no Dock) não há página aberta: nem aviso nem selo. Minimizada ou coberta, os dois seguem funcionando.
 
+## Entrar com a digital
+
+Desde a 1.3.0, só no app do usuário. O cadastro e o login são os do site (Configurações › Perfil › Autenticação) e o servidor não muda.
+
+**Mac.** O Touch ID que o Electron oferece para passkey (`app.configureWebAuthn`) exige certificado pago da Apple. No lugar dele, a casca faz o papel do autenticador (`src/digital.js`): pede o Touch ID, cria uma chave ES256 por conta e assina o desafio do servidor. O site fala com ela por `window.vegajusDesktop.digital` (`src/digital-ipc.js`, `src/digital-preload.js`). A origem e o RP ID saem de `src/variantes.js`, nunca da página. Sem Touch ID disponível (Mac sem sensor ou com a tampa fechada), o site não mostra o botão. Com mais de uma conta no mesmo Mac, a casca pergunta qual.
+
+**Limite.** A chave fica em `digital.json`, na pasta de dados do app, cifrada pelas Chaves do Mac (`safeStorage`). **Não fica no Secure Enclave:** o Touch ID é uma trava que o app pede, não uma amarra de hardware. Um programa rodando na conta da pessoa, com acesso às Chaves dela, não passaria pelo Touch ID.
+
+**Senha das Chaves.** Medido em 21/12/2026 com a assinatura ad-hoc: na mesma versão o Mac não pede nada, mesmo reabrindo o app. Numa versão nova, o primeiro uso da digital abre "VegaJus deseja acessar a chave…", com a senha do Mac. **Permitir Sempre** deve valer até a versão seguinte (não medido); **Permitir** vale só para aquele acesso. O pedido vem no uso da digital, nunca ao abrir o app. Com certificado da Apple, isso acaba.
+
+**Windows.** Sem ponte: vale o Windows Hello, que o Chromium da casca usa sozinho. O site só mostra o botão quando o sistema confirma que o Hello está configurado. **Sem teste em Windows real.**
+
 ## Segurança
 
 Lista da [documentação do Electron](https://www.electronjs.org/docs/latest/tutorial/security):
@@ -138,7 +150,8 @@ Lista da [documentação do Electron](https://www.electronjs.org/docs/latest/tut
 | Navegação e janelas limitadas | Sim, por `URL.origin` exata, em `will-navigate`, `will-redirect` e `setWindowOpenHandler` |
 | `openExternal` restrito | Só `https:` e `mailto:`; recusa endereço com usuário e senha embutidos |
 | Versão atual do Electron | Sim em 18/12/2026; precisa de versão nova de tempos em tempos |
-| Remetente do IPC validado | Sim; só as telas `casca://` têm preload e falam com o processo principal. O site não tem preload nenhum |
+| Remetente do IPC validado | Sim; só as telas `casca://` têm preload e falam com o processo principal. As janelas que o site abre e o app do painel não têm preload |
+| Preload do site | Só no app do usuário, no Mac, e só na janela principal: `src/digital-preload.js` expõe a [digital](#entrar-com-a-digital) e mais nada. O pedido é recusado fora do quadro principal e da origem do app |
 | Sem `file://` | Telas da casca em `casca://`, numa sessão que o site não alcança |
 | Fuses | `runAsNode`, `NODE_OPTIONS` e `--inspect` desligados; só abre do asar, com integridade conferida |
 | DevTools | Fora da produção, que também recusa `--remote-debugging-port` |
