@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round">
 <!-- Versão simplificada para menos de 48 px, onde as estrelas e o anel viram borrão: só o círculo, o V e o horizonte, com traços mais grossos. -->
-<rect width="120" height="120" rx="26" fill="#0A0B0D"/>
+<rect width="120" height="120" rx="26" fill="#2A2D33"/>
 <g transform="translate(8.8 8.8) scale(1.6)">
 <defs><linearGradient id="prata" gradientUnits="userSpaceOnUse" x1="18" y1="12" x2="46" y2="42"><stop offset="0" stop-color="#f7f8fa"/><stop offset="0.28" stop-color="#aab2bc"/><stop offset="0.5" stop-color="#eef0f3"/><stop offset="0.72" stop-color="#8d96a1"/><stop offset="1" stop-color="#dfe3e8"/></linearGradient></defs>
 <path d="M6.5 45A30 30 0 0 0 57.5 45A46 46 0 0 0 6.5 45Z" fill="#A4DE02"/>
 <circle cx="32" cy="32" r="29" stroke="#f4f1e8" stroke-width="4"/>
-<path d="M20.5 16L32 43L43.5 16" stroke="#0A0B0D" stroke-width="14" stroke-linejoin="round"/>
+<path d="M20.5 16L32 43L43.5 16" stroke="#2A2D33" stroke-width="14" stroke-linejoin="round"/>
 <path d="M20.5 16L32 43L43.5 16" stroke="url(#prata)" stroke-width="7.5" stroke-linejoin="round"/>
 </g></svg>

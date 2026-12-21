@@ -16,10 +16,11 @@ const pequeno = ler('icone-pequeno.svg')
 /** Cores do app do painel, as do APK dele: fundo musgo, horizonte em grafite, estrelas em verde-limão, órbita em creme. */
 const doPainel = svg =>
   svg
-    .replace(/(<polygon[^>]*fill=")#0A0B0D/g, '$1@estrela')
+    .replace(/(<polygon[^>]*fill=")#2A2D33/g, '$1@estrela')
+    // O fundo antes do horizonte, que passa a ter a mesma cor que o fundo tinha.
+    .replaceAll('#2A2D33', '#627D01')
     .replace(/(<path[^>]*Z" fill=")#A4DE02/g, '$1#2A2D33')
     .replaceAll('#A4DE02', '#F4F1E8')
-    .replaceAll('#0A0B0D', '#627D01')
     .replaceAll('@estrela', '#A4DE02')
 
 gerar(recursos, completo, medio, pequeno)
