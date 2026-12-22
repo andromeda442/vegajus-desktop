@@ -68,23 +68,44 @@ const ORIGENS_META = new Set([
 const ehDaMeta = (endereco) => ORIGENS_META.has(analisar(endereco)?.origin)
 
 /**
- * Atualização do app: só o repositório dele no GitHub e o endereço para onde o GitHub manda os arquivos do Release.
- * Vale para a consulta de versão e para o download no Windows; as janelas continuam travadas no VegaJus.
+ * Atualização do app: só as rotas públicas de apps da API da variante e os links assinados do armazenamento para onde
+ * ela redireciona o download do Windows. Vale para a consulta de versão e para o download; as janelas continuam
+ * travadas no VegaJus.
  */
-const REPOSITORIO = 'andromeda442/vegajus-desktop'
-const DESTINOS_ATUALIZACAO = {
-  'https://api.github.com': `/repos/${REPOSITORIO}/releases`,
-  'https://github.com': `/${REPOSITORIO}/releases`,
-  'https://release-assets.githubusercontent.com': '/',
-  'https://objects.githubusercontent.com': '/'
+const CAMINHO_APPS = '/api/public/apps/'
+/**
+ * O repositório é público e o nome do bucket fica fora dele: aceita qualquer bucket em São Paulo pelo endereço
+ * virtual (`<bucket>.s3.sa-east-1.amazonaws.com`, o que o backend assina), mas só na pasta dos apps do usuário e só com
+ * assinatura. Sem ela o bucket responde 403, e quem assina é a API, a única que o app consulta.
+ */
+const HOST_DO_ARMAZENAMENTO = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]\.s3\.sa-east-1\.amazonaws\.com$/
+const PASTA_DO_ARMAZENAMENTO = '/user-app/'
+
+function linkAssinado(url) {
+  return (
+    url.protocol === 'https:' &&
+    url.port === '' &&
+    HOST_DO_ARMAZENAMENTO.test(url.hostname) &&
+    url.pathname.startsWith(PASTA_DO_ARMAZENAMENTO) &&
+    url.searchParams.get('X-Amz-Algorithm') === 'AWS4-HMAC-SHA256' &&
+    !!url.searchParams.get('X-Amz-Signature')
+  )
 }
 
-function ehDaAtualizacao(endereco) {
+function ehDaAtualizacao(endereco, config) {
   const url = analisar(endereco)
-  if (!url || !Object.hasOwn(DESTINOS_ATUALIZACAO, url.origin)) return false
-  const caminho = DESTINOS_ATUALIZACAO[url.origin]
-  // `/releases`, `/releases/…` e `/releases.atom`, mas não `/releases-outro`.
-  return caminho === '/' || (url.pathname.startsWith(caminho) && /^($|[/.])/.test(url.pathname.slice(caminho.length)))
+  if (!url || url.username || url.password) return false
+  const origens = [config.versaoNova, config.atualizacaoWindows].map((rota) => analisar(rota)?.origin).filter(Boolean)
+  // `URL` já resolveu `..` e `%2e%2e`: o caminho aqui é o que o servidor vai receber.
+  if (origens.includes(url.origin)) return url.pathname.startsWith(CAMINHO_APPS)
+  return !!config.atualizacaoWindows && linkAssinado(url)
+}
+
+/** Endereço de download que a API informa para o aparelho, montado sobre a origem dela; `null` se vier outra coisa. */
+function enderecoDeDownload(caminho, config) {
+  if (!/^\/api\/public\/apps\/[a-z0-9-]{1,32}\/download$/.test(caminho ?? '')) return null
+  const origem = analisar(config.versaoNova)?.origin
+  return origem ? new URL(caminho, origem).href : null
 }
 
 const PAGINA_DE_DOWNLOAD = 'https://vegajus.com.br/baixar'
@@ -118,6 +139,7 @@ module.exports = {
   permitida,
   PAGINA_DE_DOWNLOAD,
   ehDaAtualizacao,
+  enderecoDeDownload,
   mesmaOrigem,
   doApp,
   ehInterno,

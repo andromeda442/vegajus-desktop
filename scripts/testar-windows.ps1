@@ -1,5 +1,6 @@
 # Testa o instalador num Windows de verdade: instala em silêncio, abre, confere janela e `vegajus://`, desinstala.
-# Com -AtualizarPara, também confere a atualização automática até aquela versão já publicada.
+# Com -AtualizarPara, também confere a atualização automática até aquela versão, servida no endereço que o instalador
+# traz (na esteira `ensaiar-atualizacao.yml`, o servidor de teste da própria máquina).
 param(
   [Parameter(Mandatory)] [string] $Instalador,
   [Parameter(Mandatory)] [string] $Versao,
@@ -43,7 +44,7 @@ function Textos {
     ForEach-Object { $_.Current.Name } | Where-Object { $_ }
 }
 
-# A produção só atende o Brasil e o servidor do GitHub fica fora: ali, o esperado é o bloqueio do CloudFront.
+# A produção só atende o Brasil e a máquina da esteira fica fora: ali, o esperado é o bloqueio do CloudFront.
 # Os dois casos provam que o app abriu o endereço certo; a tela da casca ("sem internet") não passa.
 function Pagina {
   $textos = Textos
@@ -62,17 +63,6 @@ $pasta = Split-Path $desinstalador
 $exe = Join-Path $pasta 'VegaJus.exe'
 if (-not (Test-Path $exe)) { throw "Não achei $exe." }
 Write-Host "OK  instalado em $pasta, versão $Versao"
-
-if ($AtualizarPara -like '*-*') {
-  # A pré-versão não entra no `releases/latest`. O ensaio aponta para ela, no mesmo GitHub, pelo mesmo caminho.
-  # Uma versão final é encontrada pela configuração que saiu no instalador, sem tocar em nada.
-  @"
-provider: generic
-url: https://github.com/andromeda442/vegajus-desktop/releases/download/v$AtualizarPara
-channel: latest
-updaterCacheDirName: vegajus-desktop-updater
-"@ | Set-Content "$pasta\resources\app-update.yml"
-}
 
 # 2. Abrir
 Start-Process $exe

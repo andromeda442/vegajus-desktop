@@ -1,11 +1,11 @@
 'use strict'
 const { VARIANTES } = require('./src/variantes')
-const { versaoPainel } = require('./package.json')
 const { VARIANTE, VERSAO } = process.env
 if (!Object.hasOwn(VARIANTES, VARIANTE ?? ''))
   throw new Error(`Defina VARIANTE com um destes: ${Object.keys(VARIANTES).join(', ')} (veja os scripts do package.json).`)
-const { nome, appId, pacote, painel, esquema } = VARIANTES[VARIANTE]
-const versao = VERSAO ?? (painel ? versaoPainel : undefined)
+const { nome, appId, pacote, painel, esquema, atualizacaoWindows } = VARIANTES[VARIANTE]
+// Uma versão só para os quatro apps (decisão de 22/12/2026): a do package.json, a menos que a esteira passe outra.
+const versao = VERSAO
 const icones = painel ? 'recursos/painel' : 'recursos'
 // Sem espaço: o nome vira chave no S3 e endereço de download.
 const arquivo = painel ? nome.replaceAll(' ', '-') : '${productName}'
@@ -16,13 +16,14 @@ module.exports = {
   copyright: 'VegaJus',
   directories: { output: `dist/${VARIANTE}`, buildResources: 'recursos' },
   files: ['src/**/*', 'package.json'],
-  // Na esteira a versão vem da tag (`1.1.0-rc.1`); fora dela, do package.json, que guarda à parte a do painel.
+  // Na esteira a versão vem da tag (`1.4.0-rc.1`); fora dela, do package.json, a mesma do app do usuário e do painel.
   extraMetadata: { variante: VARIANTE, name: pacote, productName: nome, ...(versao && { version: versao }) },
   asar: true,
   npmRebuild: false,
-  // Quem publica o Release é a esteira (os scripts usam `--publish never`). Isto gera o `latest.yml` e diz ao app
-  // do Windows onde procurar; `channel` fixo porque uma pré-versão geraria `rc.yml`.
-  publish: VARIANTE !== 'producao' ? null : { provider: 'github', owner: 'andromeda442', repo: 'vegajus-desktop', channel: 'latest' },
+  // Ninguém publica daqui (os scripts usam `--publish never`): os arquivos vão ao armazenamento privado por
+  // `scripts/enviar-apps.js`. Isto gera o `latest.yml` e o `app-update.yml` que diz ao app do Windows onde procurar;
+  // `channel` fixo porque uma pré-versão geraria `rc.yml`. O painel não se atualiza sozinho.
+  publish: atualizacaoWindows ? { provider: 'generic', url: atualizacaoWindows, channel: 'latest' } : null,
   protocols: esquema ? [{ name: 'VegaJus', schemes: [esquema] }] : [],
   electronFuses: {
     runAsNode: false,

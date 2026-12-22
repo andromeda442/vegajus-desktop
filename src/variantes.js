@@ -26,8 +26,16 @@ const PAINEL = {
   painel: true,
   origemApi: null,
   versaoNova: null,
+  atualizacaoWindows: null,
   esquema: null
 }
+
+/**
+ * Os instaladores do usuário saem do armazenamento privado pela API (decisão de 22/12/2026): nada vem mais do GitHub.
+ * `versaoNova` é a lista pública de versões, que o Mac consulta; `atualizacaoWindows`, a pasta que o `electron-updater`
+ * lê (`latest.yml` e o `.exe`, este por um link assinado de 5 minutos).
+ */
+const APPS_PRODUCAO = 'https://api.vegajus.com.br/api/public/apps'
 
 const VARIANTES = {
   producao: {
@@ -35,7 +43,8 @@ const VARIANTES = {
     inicio: 'https://app.vegajus.com.br/',
     origemApp: 'https://app.vegajus.com.br',
     origemApi: 'https://api.vegajus.com.br',
-    versaoNova: 'https://api.github.com/repos/andromeda442/vegajus-desktop/releases/latest',
+    versaoNova: `${APPS_PRODUCAO}/releases`,
+    atualizacaoWindows: `${APPS_PRODUCAO}/windows-x64/update/`,
     esquema: 'vegajus',
     ferramentasDev: false
   },
@@ -46,8 +55,10 @@ const VARIANTES = {
     inicio: 'http://localhost:5175/',
     origemApp: 'http://localhost:5175',
     origemApi: 'http://localhost:8080',
-    // A lista inclui as pré-versões, que o `latest` ignora: é assim que se ensaia o aviso.
-    versaoNova: 'https://api.github.com/repos/andromeda442/vegajus-desktop/releases',
+    // O backend do servidor de teste, com os arquivos de `~/.vegajus/armazenamento-local/user-app/`.
+    versaoNova: 'http://localhost:8080/api/public/apps/releases',
+    // Fora do pacote, e sem ser produção, o Windows não se atualiza sozinho.
+    atualizacaoWindows: null,
     // Próprio, para não disputar o `vegajus://` com o app instalado.
     esquema: 'vegajus-dev',
     ferramentasDev: true
@@ -56,6 +67,20 @@ const VARIANTES = {
     ...PAINEL,
     inicio: 'https://admin.vegajus.com.br/',
     origemApp: 'https://admin.vegajus.com.br',
+    ferramentasDev: false
+  },
+  /**
+   * Só para a esteira `ensaiar-atualizacao.yml`: é a produção, com a mesma identidade (instala no mesmo lugar e o teste
+   * do Windows a reconhece), mas a atualização vem de um servidor de teste na própria máquina da esteira.
+   */
+  ensaio: {
+    ...USUARIO,
+    inicio: 'https://app.vegajus.com.br/',
+    origemApp: 'https://app.vegajus.com.br',
+    origemApi: 'https://api.vegajus.com.br',
+    versaoNova: null,
+    atualizacaoWindows: 'http://localhost:47615/api/public/apps/windows-x64/update/',
+    esquema: 'vegajus',
     ferramentasDev: false
   },
   adminDesenvolvimento: {

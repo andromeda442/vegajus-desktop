@@ -17,10 +17,14 @@ function maisNova(candidata, atual) {
   return diferente >= 0 && a[diferente] > b[diferente]
 }
 
-/** Resposta da API do GitHub: um Release (`/latest`) ou a lista deles. Devolve a versão sem o `v`. */
-function versaoPublicada(resposta) {
-  const release = Array.isArray(resposta) ? resposta.find(({ draft }) => !draft) : resposta
-  return partes(release?.tag_name) ? release.tag_name.replace(/^v/, '') : null
+/**
+ * Resposta de `GET /api/public/apps/releases`: a lista de aparelhos com a versão vigente de cada um. Devolve a versão e
+ * o caminho de download do aparelho pedido, ou `null` se ele não está na lista ou veio em formato estranho.
+ */
+function versaoDoAparelho(resposta, aparelho) {
+  const item = Array.isArray(resposta) ? resposta.find((release) => release?.platform === aparelho) : null
+  if (!partes(item?.version) || typeof item.downloadPath !== 'string') return null
+  return { versao: item.version.replace(/^v/, ''), caminho: item.downloadPath }
 }
 
-module.exports = { maisNova, versaoPublicada }
+module.exports = { maisNova, versaoDoAparelho }

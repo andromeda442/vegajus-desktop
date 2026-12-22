@@ -2,9 +2,10 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { app, session } = require('electron')
-const { PAGINA_DE_DOWNLOAD, ehDaAtualizacao } = require('./destinos')
+const { PAGINA_DE_DOWNLOAD, ehDaAtualizacao, enderecoDeDownload } = require('./destinos')
 const { criarTela, ouvir } = require('./telas')
-const { maisNova, versaoPublicada } = require('./versoes')
+const { configurarAtualizador } = require('./atualizador')
+const { maisNova, versaoDoAparelho } = require('./versoes')
 
 const PRIMEIRA_MS = 15_000
 const INTERVALO_MS = 6 * 60 * 60_000
@@ -15,57 +16,58 @@ const ALTURA = 124
 const NA_TELA_MS = 30_000
 
 /**
- * Versão nova do app. Windows: baixa e instala sozinho quando a pessoa fecha o app. Mac: sem assinatura não há
- * atualização automática, então só avisa, com o botão que abre a página de download no navegador.
+ * Versão nova do app, sempre pela API do VegaJus. Windows: baixa e instala sozinho quando a pessoa fecha o app. Mac:
+ * sem assinatura não há atualização automática, então só avisa, com o botão que abre o download no navegador. O app do
+ * painel não tem nenhum dos dois: quem avisa de versão nova é o próprio painel.
  */
 function cuidarDaAtualizacao(config, janelaPrincipal, abrirFora) {
-  if (!app.isPackaged || !config.versaoNova) return
+  if (!app.isPackaged) return
   const conferir =
-    process.platform === 'darwin'
+    process.platform === 'darwin' && config.versaoNova
       ? avisoNoMac(config, janelaPrincipal, abrirFora)
-      : process.platform === 'win32' && !config.ferramentasDev
-        ? automaticaNoWindows()
+      : process.platform === 'win32' && config.atualizacaoWindows && !config.ferramentasDev
+        ? automaticaNoWindows(config)
         : null
   if (!conferir) return
-  // Sem internet ou GitHub fora do ar: fica para a próxima, sem incomodar.
+  // Sem internet ou API fora do ar: fica para a próxima, sem incomodar.
   const tentar = () => conferir().catch((erro) => console.error('Atualização:', erro.message))
   setTimeout(tentar, PRIMEIRA_MS)
   setInterval(tentar, INTERVALO_MS)
 }
 
-/** A sessão da atualização só alcança o repositório do app no GitHub. */
-function limitarDestinos(sessao) {
-  sessao.webRequest.onBeforeRequest(({ url }, responder) => responder({ cancel: !ehDaAtualizacao(url) }))
+/** A sessão da atualização só alcança as rotas de apps da API e o link assinado do instalador. */
+function limitarDestinos(sessao, config) {
+  sessao.webRequest.onBeforeRequest(({ url }, responder) => responder({ cancel: !ehDaAtualizacao(url, config) }))
   return sessao
 }
 
-function automaticaNoWindows() {
+function automaticaNoWindows(config) {
   const { autoUpdater } = require('electron-updater')
-  limitarDestinos(autoUpdater.netSession)
+  limitarDestinos(autoUpdater.netSession, config)
+  configurarAtualizador(autoUpdater, config)
   autoUpdater.logger = null
-  autoUpdater.autoDownload = true
-  autoUpdater.autoInstallOnAppQuit = true
-  // Quem instalou um candidato (`-rc`) passa para a próxima versão final, nunca para outro candidato.
-  autoUpdater.allowPrerelease = false
   autoUpdater.on('error', (erro) => console.error('Atualização:', erro.message))
   return () => autoUpdater.checkForUpdates()
 }
 
 function avisoNoMac(config, janelaPrincipal, abrirFora) {
-  const sessao = limitarDestinos(session.fromPartition('atualizacao'))
+  const sessao = limitarDestinos(session.fromPartition('atualizacao'), config)
+  // O `.dmg` do Intel e o do Apple Silicon são arquivos diferentes: cada app procura o seu.
+  const aparelho = `mac-${process.arch}`
   let aviso = null
 
   async function conferir() {
     const resposta = await sessao.fetch(config.versaoNova, {
-      headers: { accept: 'application/vnd.github+json' },
+      headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(LIMITE_MS)
     })
-    if (!resposta.ok) throw new Error(`o GitHub respondeu ${resposta.status}`)
-    const versao = versaoPublicada(await resposta.json())
-    if (maisNova(versao, app.getVersion()) && !estaAdiada(versao)) await avisar(versao)
+    if (!resposta.ok) throw new Error(`a API respondeu ${resposta.status}`)
+    const publicada = versaoDoAparelho(await resposta.json(), aparelho)
+    if (publicada && maisNova(publicada.versao, app.getVersion()) && !estaAdiada(publicada.versao))
+      await avisar(publicada.versao, enderecoDeDownload(publicada.caminho, config) ?? PAGINA_DE_DOWNLOAD)
   }
 
-  async function avisar(versao) {
+  async function avisar(versao, download) {
     const janela = janelaPrincipal()
     if (!janela) return
     fechar()
@@ -80,7 +82,7 @@ function avisoNoMac(config, janelaPrincipal, abrirFora) {
         height: ALTURA
       })
     }
-    const atual = { tela, janela, posicionar, versao }
+    const atual = { tela, janela, posicionar, versao, download }
     aviso = atual
     await tela.pronta
     if (aviso !== atual || janela.isDestroyed()) return
@@ -104,7 +106,8 @@ function avisoNoMac(config, janelaPrincipal, abrirFora) {
   }
 
   ouvir('casca:baixar-versao', () => {
-    abrirFora(PAGINA_DE_DOWNLOAD)
+    // A rota da API responde com o link assinado do `.dmg`, que o navegador baixa.
+    abrirFora(aviso?.download ?? PAGINA_DE_DOWNLOAD)
     fechar()
   })
   ouvir('casca:adiar-versao', () => {

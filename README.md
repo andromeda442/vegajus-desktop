@@ -1,12 +1,12 @@
 # VegaJus para computador
 
-Aplicativo do [VegaJus](https://vegajus.com.br) para Windows e Mac. Baixe em **[vegajus.com.br/baixar](https://vegajus.com.br/baixar)** ou nos [Releases](https://github.com/andromeda442/vegajus-desktop/releases/latest).
+Aplicativo do [VegaJus](https://vegajus.com.br) para Windows e Mac. Baixe em **[vegajus.com.br/baixar](https://vegajus.com.br/baixar)**. Desde a 1.4.0 os instaladores saem do armazenamento privado do VegaJus, pela API; os Releases antigos deste repositório não recebem versão nova.
 
 O código está aberto à leitura, com [todos os direitos reservados](LICENSE). Problema no aplicativo: contato@vegajus.com.br.
 
 Casca em Electron que abre `https://app.vegajus.com.br` em janela própria, no Windows e no Mac. O site **não** vai dentro do instalador: todo deploy do web chega ao app na hora, e o cookie de sessão continua valendo sem mudança no backend.
 
-Versões: Electron 45.8.2 (Chromium 156), electron-builder 26.18.0. Precisa do Node 22.13 ou mais novo. A única dependência de produção é o `electron-updater`, usado no Windows.
+Versão do app: **uma só para os quatro apps** (VegaJus e VegaJus Admin, no Windows e no Mac, e os dois apps Android), a `version` do `package.json`; `testes/versao.test.js` falha se alguma fonte divergir. Electron 45.8.2 (Chromium 156), electron-builder 26.18.0. Precisa do Node 22.13 ou mais novo. A única dependência de produção é o `electron-updater`, usado no Windows.
 
 **Por que electron-builder e não Electron Forge:** gera o instalador NSIS do Windows a partir do Mac, sem Wine; faz a assinatura ad-hoc, o registro do protocolo e as travas do Electron (fuses) só por configuração; e o NSIS é o formato que permite atualização automática no Windows sem assinatura.
 
@@ -26,6 +26,9 @@ npm start
 | `producao` | `https://app.vegajus.com.br` | `https://api.vegajus.com.br` | `vegajus://` | não | VegaJus |
 | `adminDesenvolvimento` | `http://admin.localhost:5175` | não abre | não tem | sim | VegaJus Admin Dev |
 | `admin` | `https://admin.vegajus.com.br` | não abre | não tem | não | VegaJus Admin |
+| `ensaio` | a produção | a produção | `vegajus://` | não | VegaJus |
+
+`ensaio` só existe para a esteira [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml): é a produção com a atualização do Windows apontada para um servidor de teste na máquina da esteira. Não distribua.
 
 Os endereços ficam em `src/variantes.js`. O empacotador grava a variante no `package.json` do app; valor desconhecido cai na produção. Cada variante tem seus próprios dados e protocolo.
 
@@ -43,7 +46,7 @@ npm run dist:mac
 npm run dist:win
 ```
 
-Saída em `dist/producao/`: um `.dmg` para Apple Silicon (`arm64`), um para Intel (`x64`) e um `.exe` do Windows 64 bits. Para instalar e testar, isso basta; o que vai ao público sai da esteira. `npm run icones` refaz os ícones a partir de `recursos/icone.svg` (marca "Estrela distante" com os raios finos, para 512 px ou mais), de `recursos/icone-medio.svg` (raios mais fortes, de 48 a 511 px) e de `recursos/icone-pequeno.svg` (desenho do ícone da aba, para menos de 48 px). Os três vêm dos mestres de `handoffs/logo-estrela/` do workspace. Só no Mac; precisa do `rsvg-convert`.
+Saída em `dist/producao/`: `VegaJus-<versão>-mac-arm64.dmg` (Apple Silicon), `VegaJus-<versão>-mac-x64.dmg` (Intel), `VegaJus-<versão>-windows-x64.exe` e o `latest.yml` do Windows. Para instalar e testar, isso basta; para publicar, veja [Publicar uma versão](#publicar-uma-versão). `npm run icones` refaz os ícones a partir de `recursos/icone.svg` (marca "Estrela distante" com os raios finos, para 512 px ou mais), de `recursos/icone-medio.svg` (raios mais fortes, de 48 a 511 px) e de `recursos/icone-pequeno.svg` (desenho do ícone da aba, para menos de 48 px). Os três vêm dos mestres de `handoffs/logo-estrela/` do workspace. Só no Mac; precisa do `rsvg-convert`.
 
 ## VegaJus Admin
 
@@ -57,41 +60,38 @@ npm run dist:admin:dev
 npm run dist:admin:mac && npm run dist:admin:win
 ```
 
-A versão é `versaoPainel`, no `package.json`, independente da do app do usuário. Saída em `dist/admin/`. **Não crie tag nem Release para ele:** o painel só é baixado dentro do próprio painel. Os arquivos vão para o armazenamento privado:
-
-```bash
-AWS_PROFILE=vegajus VEGAJUS_BUCKET=<bucket> node scripts/enviar-painel.js s3 dist/admin/*.dmg dist/admin/*.exe
-```
-
-Com `local` no lugar de `s3`, vão para a pasta do servidor de teste (`STORAGE_LOCAL_DIR` troca a pasta). O script aceita também o `VegaJus-Admin-<versão>.apk` do `vegajus-app`. Ele não troca o conteúdo de uma versão já enviada; para voltar atrás, envie de novo os arquivos da anterior.
+A versão é a mesma do app do usuário. Saída em `dist/admin/`, com `VegaJus-Admin-<versão>-…` no nome. O painel só é baixado dentro do próprio painel, com o login do administrador: as rotas públicas da API nunca o entregam, e ele não aparece na home. Vai ao armazenamento privado junto com os do usuário (veja abaixo), em `platform-app/`.
 
 A esteira não testa o instalador do painel no Windows: abra-o num computador de verdade antes de confiar nele.
 
 ## Publicar uma versão
 
-1. Suba `version` no `package.json` (e no `package-lock.json`, com `npm install --package-lock-only`) e envie à `main`.
-2. Crie a tag. É ela que publica:
+Desde a 1.4.0 (decisão de 22/12/2026) nada é publicado no GitHub: os arquivos dos quatro apps ficam no bucket privado do VegaJus, que não tem acesso público. A API os entrega sem login, só os do usuário, por um link assinado de 5 minutos (`GET /api/public/apps/releases`, `GET /api/public/apps/<aparelho>/download` e a pasta da atualização do Windows, `/api/public/apps/windows-x64/update/`). A versão que a home, o site e os apps mostram vem do `manifest.json` de cada aparelho: trocar o manifesto muda o número sem deploy.
+
+1. Suba `version` no `package.json` (e no `package-lock.json`, com `npm install --package-lock-only`). É o mesmo número do `vegajus-app`: mudou um app, os quatro sobem juntos.
+2. `npm test`, depois `npm run dist:mac && npm run dist:win && npm run dist:admin:mac && npm run dist:admin:win`. A esteira [release.yml](.github/workflows/release.yml), por tag `vX.Y.Z` ou disparo manual, faz o mesmo para o app do usuário e testa o instalador do Windows (instala, abre, confere que o site de produção respondeu na janela, confere o `vegajus://` e desinstala). Ela não publica: os instaladores ficam só como artefatos da execução, por 3 dias. A produção só atende o Brasil e a máquina da esteira fica fora, então a tela de login em si não é conferida ali.
+3. Envie com [scripts/enviar-apps.js](scripts/enviar-apps.js). Os instaladores do Android (`VegaJus-<versão>.apk` e `VegaJus-Admin-<versão>.apk`) vêm do `vegajus-app` e podem ir no mesmo lote:
 
 ```bash
-git tag v1.2.0 && git push origin v1.2.0
+AWS_PROFILE=vegajus VEGAJUS_BUCKET=<bucket> node scripts/enviar-apps.js s3 \
+  dist/producao/*.dmg dist/producao/*.exe dist/producao/latest.yml \
+  dist/admin/*.dmg dist/admin/*.exe
 ```
 
-A esteira [release.yml](.github/workflows/release.yml) confere a tag com o `package.json`, roda os testes, gera os instaladores no Mac e no Windows e testa o do Windows: instala, abre, confere que o site de produção respondeu na janela, confere o `vegajus://` e desinstala. Se algo falha, não há Release. A produção só atende o Brasil e o servidor do GitHub fica fora, então a tela de login em si não é conferida ali. Cada Release leva os arquivos com a versão no nome, `latest.yml`, `SHA256SUMS.txt` e cópias com nome fixo, para o site:
+O nome do arquivo diz o produto: `VegaJus-` vai para `user-app/<aparelho>/<versão>/`, `VegaJus-Admin-` para `platform-app/<aparelho>/<versão>/`. O `latest.yml` vai para `user-app/windows-x64/<versão>/`. O script confere o lote inteiro antes de enviar qualquer coisa: recusa versões diferentes entre os arquivos, nome de desenvolvimento ou de candidato (`-rc`), e `latest.yml` que não seja da mesma versão ou cujo SHA-512 não bata com o `.exe`. Grava todos os arquivos e só depois os manifestos. Nunca regrava uma versão: se a chave já existe com o mesmo conteúdo, fica como está; com outro, para (suba a versão). Para voltar atrás, envie de novo os arquivos da anterior: só os manifestos mudam (o Windows não volta sozinho, porque o atualizador não instala versão mais velha).
 
-| Arquivo | Endereço que nunca muda |
-|---|---|
-| Mac Apple Silicon | `…/releases/latest/download/VegaJus-mac-arm64.dmg` |
-| Mac Intel | `…/releases/latest/download/VegaJus-mac-x64.dmg` |
-| Windows | `…/releases/latest/download/VegaJus-windows-x64.exe` |
+Com `local` no lugar de `s3`, vai para a pasta do servidor de teste, `~/.vegajus/armazenamento-local/` (`STORAGE_LOCAL_DIR` troca), que o backend local lê. O nome do bucket fica só na variável `VEGAJUS_BUCKET`: este repositório é público. `scripts/enviar-painel.js`, o nome antigo, continua funcionando com os mesmos argumentos.
 
-Para ensaiar, use `v1.2.0-rc.1`: sai como pré-versão, que o `latest` e os apps instalados ignoram. O disparo manual em `main` faz tudo menos publicar. Se a tag não iniciar a esteira, dispare-a sobre a tag: `gh workflow run release.yml --ref v1.2.0`. [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml) instala uma versão publicada no Windows e confere que ela se atualiza para outra.
+Para ensaiar a atualização do Windows, dispare [ensaiar-atualizacao.yml](.github/workflows/ensaiar-atualizacao.yml): gera a versão `<versão>-rc.1` e a `<versão>` da variante `ensaio`, sobe [scripts/servidor-atualizacao.js](scripts/servidor-atualizacao.js) (que imita a rota da API, com o redirecionamento) e confere que a primeira se atualiza sozinha para a segunda.
 
 ## Atualização
 
-- **Windows:** o app procura versão nova 15 segundos depois de abrir e a cada 6 horas, baixa em segundo plano e instala quando a pessoa fecha o app.
-- **Mac:** sem assinatura não há atualização automática. Nos mesmos horários o app consulta a versão e, havendo uma mais nova, mostra um aviso por 30 segundos com "Baixar", que abre a página de download no navegador, e "Agora não", que silencia aquela versão por 3 dias.
+- **Windows:** o app procura versão nova 15 segundos depois de abrir e a cada 6 horas, baixa em segundo plano e instala quando a pessoa fecha o app. É o `electron-updater` com o provider `generic` na pasta `https://api.vegajus.com.br/api/public/apps/windows-x64/update/` (`src/atualizador.js`): lê o `latest.yml` e pede o `.exe`, que a API redireciona para o link assinado do armazenamento. O download diferencial fica desligado, porque o link assinado não serve o `.blockmap`; o arquivo inteiro é sempre conferido pelo SHA-512 do `latest.yml`. `npm run testar:atualizacao` prova isso com o atualizador de verdade, dentro do Electron, contra um servidor local com redirecionamento: baixa, confere a soma, recusa soma errada e barra redirecionamento para outro endereço.
+- **Mac:** sem assinatura não há atualização automática. Nos mesmos horários o app consulta `https://api.vegajus.com.br/api/public/apps/releases` e, havendo versão mais nova para o seu processador (`mac-arm64` ou `mac-x64`), mostra um aviso por 30 segundos com "Baixar", que abre a rota de download da API no navegador, e "Agora não", que silencia aquela versão por 3 dias.
+- **VegaJus Admin:** não se atualiza nem consulta nada; quem avisa de versão nova é o próprio painel.
+- **Quem tem a 1.3.1 ou anterior:** essas versões procuram o GitHub, que não recebe mais versão nova. O aviso de versão nova do site leva essas pessoas à 1.4.0.
 
-A consulta usa uma sessão própria, sem os cookies do VegaJus, que só alcança os Releases deste repositório (`ehDaAtualizacao`, em `src/destinos.js`). Na variante de desenvolvimento o aviso do Mac também considera pré-versões.
+A consulta usa uma sessão própria, sem os cookies do VegaJus, que só alcança as rotas `/api/public/apps/` da API e, no Windows, o link assinado do instalador (`ehDaAtualizacao`, em `src/destinos.js`). **Por que não o host exato do bucket:** este repositório é público e o nome do bucket fica fora dele. A trava aceita qualquer bucket de São Paulo pelo endereço virtual (`<bucket>.s3.sa-east-1.amazonaws.com`), mas só na pasta `user-app/` e só com assinatura (`X-Amz-Algorithm` e `X-Amz-Signature`); quem assina é a API, a única que o app consulta, e sem assinatura o bucket responde 403. A variante de desenvolvimento consulta o backend do servidor de teste (`http://localhost:8080`).
 
 ## Abrir um app sem assinatura
 
@@ -112,7 +112,7 @@ No Mac a assinatura é ad-hoc, sem a qual o Apple Silicon não abre o app. Como 
 - `permissoes.js`: microfone, câmera, localização, área de transferência, notificações e tela cheia só para a origem do app. Exceção: a tela cheia do player da Academy, pedida pelo iframe do `youtube-nocookie.com` dentro de uma página do app.
 - `contador.js` e `nao-lidas.js`: leem o total de conversas não lidas do título do site, `(3) vegajus`, e o põem no ícone: selo no Dock do Mac, número sobreposto na barra de tarefas do Windows (`src/selos/`, refeitos com `npm run selos`; acima de 9 vira `9+`). Também impedem que a página escondida acorde só uma vez por minuto, o que atrasaria os avisos.
 - `abrir-ao-iniciar.js`: item "Abrir ao iniciar o computador", desligado por padrão, no menu do app (Mac) ou em Janela (Windows). Vale o estado do sistema, relido quando a janela volta ao foco.
-- `atualizacao.js`, `versoes.js`: versão nova, como descrito acima.
+- `atualizacao.js`, `atualizador.js`, `versoes.js`: versão nova, como descrito acima.
 - `estado-janela.js`, `menu.js`: tamanho e posição lembrados; menu em português e botão direito com corretor, copiar e colar.
 
 ## Notificações
@@ -158,7 +158,7 @@ Lista da [documentação do Electron](https://www.electronjs.org/docs/latest/tut
 
 **Cookies no disco não são cifrados** (`EnableCookieEncryption` desligado): com assinatura ad-hoc, o Mac pediria a senha das Chaves a cada versão. Desinstalar no Windows apaga a sessão; atualizar a mantém. `npm audit` acusa avisos no empacotador, que não entram no app.
 
-**Atualização sem assinatura:** o `electron-updater` confere a soma SHA-512 do `latest.yml`, mas não há certificado que prove a autoria. Quem publica um Release neste repositório instala código nos computadores com Windows: proteja a conta e as tags.
+**Atualização sem assinatura:** o `electron-updater` confere a soma SHA-512 do `latest.yml`, mas não há certificado que prove a autoria. Quem grava em `user-app/` no bucket instala código nos computadores com Windows: a política do bucket nega ao próprio backend gravar e apagar em `platform-app/` e, com o change set da 1.4.0, em `user-app/`; o envio é feito à mão, com a credencial do administrador da conta.
 
 ## Limites conhecidos
 

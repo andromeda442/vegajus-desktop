@@ -57,7 +57,8 @@ test('o painel só copia e abre em tela cheia', () => {
 })
 
 test('os apps instalam lado a lado', () => {
-  const variantes = Object.values(VARIANTES)
+  // O ensaio da esteira é a produção de propósito: instala por cima dela, numa máquina descartável.
+  const variantes = Object.entries(VARIANTES).filter(([nome]) => nome !== 'ensaio').map(([, config]) => config)
   for (const campo of ['nome', 'appId']) assert.equal(new Set(variantes.map((v) => v[campo])).size, variantes.length, campo)
   // No Windows a pasta de instalação é o nome do pacote.
   assert.notEqual(painel.pacote, variante('producao').pacote)

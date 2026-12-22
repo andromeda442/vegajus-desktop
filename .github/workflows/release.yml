@@ -1,7 +1,8 @@
-name: Release
+name: Instaladores
 
-# Uma tag `vX.Y.Z` publica a versão; `vX.Y.Z-rc.N` publica uma pré-versão, que o `releases/latest` ignora.
-# Disparo manual: numa branch faz tudo menos publicar; numa tag, publica.
+# Compila e testa os instaladores do app do usuário; não publica nada. Desde a 1.4.0 (decisão de 22/12/2026) os
+# arquivos vão ao armazenamento privado por `scripts/enviar-apps.js` e não há mais Release: aqui ficam só como
+# artefatos temporários da execução, para conferência. Tag `vX.Y.Z` (ou `-rc.N`) ou disparo manual.
 on:
   push:
     tags: ['v*']
@@ -56,6 +57,10 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - name: Atualização do Windows com o electron-updater de verdade
+        run: |
+          node node_modules/electron/install.js
+          npm run testar:atualizacao
       - run: npm run dist:mac
       - name: Conferir versão e assinatura ad-hoc
         run: |
@@ -72,6 +77,7 @@ jobs:
           name: instaladores-mac
           path: dist/producao/*.dmg
           if-no-files-found: error
+          retention-days: 3
 
   windows:
     needs: testes
@@ -88,6 +94,9 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run dist:win --script-shell=bash
+      - name: Conferir o latest.yml
+        shell: bash
+        run: grep -qx "version: $VERSAO" dist/producao/latest.yml && grep -qx "path: VegaJus-$VERSAO-windows-x64.exe" dist/producao/latest.yml
       - name: Instalar, abrir e desinstalar
         shell: pwsh
         run: ./scripts/testar-windows.ps1 -Instalador "dist/producao/VegaJus-$env:VERSAO-windows-x64.exe" -Versao $env:VERSAO
@@ -97,54 +106,13 @@ jobs:
           name: evidencias-windows
           path: evidencias-windows/
           if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: instaladores-windows
           path: |
             dist/producao/*.exe
-            dist/producao/*.exe.blockmap
             dist/producao/latest.yml
           if-no-files-found: error
+          retention-days: 3
 
-  publicar:
-    if: github.ref_type == 'tag'
-    needs: [testes, mac, windows]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    env:
-      VERSAO: ${{ needs.testes.outputs.versao }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: instaladores-*
-          path: release
-          merge-multiple: true
-      - name: Nomes estáveis e somas
-        working-directory: release
-        run: |
-          cp "VegaJus-$VERSAO-mac-arm64.dmg" VegaJus-mac-arm64.dmg
-          cp "VegaJus-$VERSAO-mac-x64.dmg" VegaJus-mac-x64.dmg
-          cp "VegaJus-$VERSAO-windows-x64.exe" VegaJus-windows-x64.exe
-          sha256sum *.dmg *.exe | tee SHA256SUMS.txt
-      - name: Publicar o Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          pre=(); case "$VERSAO" in *-rc.*) pre=(--prerelease) ;; esac
-          cat > notas.md <<'FIM'
-          Baixe em https://vegajus.com.br/baixar, onde está o passo a passo para abrir no Mac e no Windows.
-
-          | Computador | Arquivo |
-          |---|---|
-          | Mac com Apple Silicon (M1 ou mais novo) | `VegaJus-mac-arm64.dmg` |
-          | Mac com Intel | `VegaJus-mac-x64.dmg` |
-          | Windows 64 bits | `VegaJus-windows-x64.exe` |
-
-          `SHA256SUMS.txt` traz a soma de cada arquivo.
-          FIM
-          # Rascunho primeiro: o Release só aparece com todos os arquivos dentro.
-          gh release create "v$VERSAO" --verify-tag --draft "${pre[@]}" --title "VegaJus $VERSAO" --notes-file notas.md release/*
-          gh release edit "v$VERSAO" --draft=false
