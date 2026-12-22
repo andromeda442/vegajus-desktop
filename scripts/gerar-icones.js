@@ -13,10 +13,13 @@ const completo = ler('icone.svg')
 const medio = ler('icone-medio.svg')
 const pequeno = ler('icone-pequeno.svg')
 
+/** App do painel: a mesma marca sobre fundo musgo. O V segue em prata; a estrela e os raios, em verde-limão. */
+const doPainel = svg => svg.replaceAll('#2A2D33', '#627D01')
+
 gerar(recursos, completo, medio, pequeno)
-// O app do painel usa o mesmo ícone: todo ícone da marca tem fundo grafite (Elias, 21/12/2026). A pasta própria fica
-// para o empacotador do painel e para uma diferença futura.
-gerar(path.join(recursos, 'painel'), completo, medio, pequeno)
+// O VegaJus Admin é a exceção à regra do ícone em grafite (decisão do Elias, 22/12/2026); a janela e a tela sem conexão
+// dele seguem em grafite. Usa o traço mais forte também nos tamanhos grandes: os raios finos somem sobre o musgo.
+gerar(path.join(recursos, 'painel'), doPainel(medio), doPainel(medio), doPainel(pequeno))
 
 function gerar(pasta, completo, medio, pequeno) {
   fs.mkdirSync(pasta, { recursive: true })

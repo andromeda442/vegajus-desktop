@@ -46,7 +46,7 @@ npm run dist:mac
 npm run dist:win
 ```
 
-Saída em `dist/producao/`: `VegaJus-<versão>-mac-arm64.dmg` (Apple Silicon), `VegaJus-<versão>-mac-x64.dmg` (Intel), `VegaJus-<versão>-windows-x64.exe` e o `latest.yml` do Windows. Para instalar e testar, isso basta; para publicar, veja [Publicar uma versão](#publicar-uma-versão). `npm run icones` refaz os ícones a partir de `recursos/icone.svg` (marca "Estrela distante" com os raios finos, para 512 px ou mais), de `recursos/icone-medio.svg` (raios mais fortes, de 48 a 511 px) e de `recursos/icone-pequeno.svg` (desenho do ícone da aba, para menos de 48 px). Os três vêm dos mestres de `handoffs/logo-estrela/` do workspace. Só no Mac; precisa do `rsvg-convert`.
+Saída em `dist/producao/`: `VegaJus-<versão>-mac-arm64.dmg` (Apple Silicon), `VegaJus-<versão>-mac-x64.dmg` (Intel), `VegaJus-<versão>-windows-x64.exe` e o `latest.yml` do Windows. Para instalar e testar, isso basta; para publicar, veja [Publicar uma versão](#publicar-uma-versão). `npm run icones` refaz os ícones a partir de `recursos/icone.svg` (marca "Estrela distante" com os raios finos, para 512 px ou mais), de `recursos/icone-medio.svg` (raios mais fortes, de 48 a 511 px) e de `recursos/icone-pequeno.svg` (desenho do ícone da aba, para menos de 48 px). Os três vêm dos mestres de `handoffs/logo-estrela/` do workspace, em fundo grafite `#2A2D33`. O VegaJus Admin é a exceção, em musgo `#627D01` (decisão de 22/12/2026): o script troca o fundo e usa o desenho médio também nos tamanhos grandes. Só no Mac; precisa do `rsvg-convert`.
 
 ## VegaJus Admin
 
