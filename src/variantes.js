@@ -11,6 +11,8 @@ const USUARIO = {
   pacote: 'vegajus-desktop',
   // O site reconhece o app por este marcador no user agent.
   marcador: 'VegaJusDesktop',
+  // Completam a frase do Touch ID: "VegaJus está tentando …".
+  motivosDigital: { cadastrar: 'cadastrar a digital na sua conta', entrar: 'entrar na sua conta' },
   painel: false
 }
 
@@ -23,6 +25,7 @@ const PAINEL = {
   appId: 'br.com.vegajus.admin.desktop',
   pacote: 'vegajus-admin-desktop',
   marcador: 'VegaJusAdminDesktop',
+  motivosDigital: { cadastrar: 'cadastrar a passkey do painel', entrar: 'entrar no painel' },
   painel: true,
   origemApi: null,
   versaoNova: null,

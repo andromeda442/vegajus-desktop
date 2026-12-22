@@ -29,8 +29,9 @@ const sha256 = (dados) => createHash('sha256').update(dados).digest()
  * @param cofre `{ ler(), gravar(lista), cifrar(texto), decifrar(texto) }`
  * @param confirmar pede o Touch ID; rejeita quando a pessoa cancela
  * @param escolher recebe os nomes das contas e devolve o índice, ou -1
+ * @param motivos `{ cadastrar, entrar }`: o macOS escreve "<app> está tentando <motivo>."
  */
-function criarDigital({ origem, cofre, confirmar, escolher }) {
+function criarDigital({ origem, cofre, confirmar, escolher, motivos }) {
   const rpId = new URL(origem).hostname
   let ocupada = false
 
@@ -82,7 +83,7 @@ function criarDigital({ origem, cofre, confirmar, escolher }) {
       if (guardadas.some((g) => g.rpId === rpId && recusadas.has(g.id)))
         throw new ErroDaDigital('InvalidStateError', 'Esta conta já tem a digital neste computador.')
 
-      await pedirDigital('cadastrar a digital na sua conta')
+      await pedirDigital(motivos.cadastrar)
       const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
       const id = randomBytes(32)
       const nova = {
@@ -111,7 +112,7 @@ function criarDigital({ origem, cofre, confirmar, escolher }) {
       const escolhida = daqui[indice]
       if (!escolhida) throw new ErroDaDigital('NotAllowedError', 'Nenhuma conta escolhida.')
 
-      await pedirDigital('entrar na sua conta')
+      await pedirDigital(motivos.entrar)
       const chave = createPrivateKey({
         key: Buffer.from(await cofre.decifrar(escolhida.chave), 'base64'),
         format: 'der',

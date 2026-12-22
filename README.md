@@ -50,7 +50,7 @@ Saída em `dist/producao/`: `VegaJus-<versão>-mac-arm64.dmg` (Apple Silicon), `
 
 ## VegaJus Admin
 
-O painel da plataforma, com nome, ícone, pasta de instalação e dados próprios: convive com o app do usuário. Usa o mesmo código e as mesmas travas, com menos recursos: só a origem do painel abre dentro, e não há protocolo próprio, janela da Meta, contador, "Abrir ao iniciar" nem atualização sozinha. O user agent leva `VegaJusAdminDesktop/<versão>`; por ele o painel esconde a passkey, que o Electron não faz, e avisa de versão nova.
+O painel da plataforma, com nome, ícone, pasta de instalação e dados próprios: convive com o app do usuário. Usa o mesmo código e as mesmas travas, com menos recursos: só a origem do painel abre dentro, e não há protocolo próprio, janela da Meta, contador, "Abrir ao iniciar" nem atualização sozinha. O user agent leva `VegaJusAdminDesktop/<versão>`; por ele o painel libera a passkey a partir da 1.4.2 (veja [Entrar com a digital](#entrar-com-a-digital)) e avisa de versão nova.
 
 ```bash
 npm run dist:admin:dev
@@ -125,11 +125,11 @@ Quem notifica é o site, pela API `Notification` da web, só quando o user agent
 
 ## Entrar com a digital
 
-Desde a 1.3.0, só no app do usuário. O cadastro e o login são os do site (Configurações › Perfil › Autenticação) e o servidor não muda.
+Desde a 1.3.0 no app do usuário e desde a 1.4.2 no VegaJus Admin. O cadastro e o login são os do site (Configurações › Perfil › Autenticação; no painel, Segurança) e o servidor não muda. Cada app tem o próprio `digital.json` e só atende a própria origem e o próprio RP ID.
 
 **Mac.** O Touch ID que o Electron oferece para passkey (`app.configureWebAuthn`) exige certificado pago da Apple. No lugar dele, a casca faz o papel do autenticador (`src/digital.js`): pede o Touch ID, cria uma chave ES256 por conta e assina o desafio do servidor. O site fala com ela por `window.vegajusDesktop.digital` (`src/digital-ipc.js`, `src/digital-preload.js`). A origem e o RP ID saem de `src/variantes.js`, nunca da página. Sem Touch ID disponível (Mac sem sensor ou com a tampa fechada), o site não mostra o botão. Com mais de uma conta no mesmo Mac, a casca pergunta qual.
 
-**Limite.** A chave fica em `digital.json`, na pasta de dados do app, cifrada pelas Chaves do Mac (`safeStorage`). **Não fica no Secure Enclave:** o Touch ID é uma trava que o app pede, não uma amarra de hardware. Um programa rodando na conta da pessoa, com acesso às Chaves dela, não passaria pelo Touch ID.
+**Limite.** A chave fica em `digital.json`, na pasta de dados do app, cifrada pelas Chaves do Mac (`safeStorage`). **Não fica no Secure Enclave:** o Touch ID é uma trava que o app pede, não uma amarra de hardware. Um programa rodando na conta da pessoa, com acesso às Chaves dela, não passaria pelo Touch ID. Por isso, **no painel o código por e-mail depois da passkey continua obrigatório**: a passkey assinada aqui leva a origem do site, e o servidor só dispensa o código para a do app Android (`app-origins`, onde este app não deve entrar).
 
 **Senha das Chaves.** Medido em 21/12/2026 com a assinatura ad-hoc: na mesma versão o Mac não pede nada, mesmo reabrindo o app. Numa versão nova, o primeiro uso da digital abre "VegaJus deseja acessar a chave…", com a senha do Mac. **Permitir Sempre** deve valer até a versão seguinte (não medido); **Permitir** vale só para aquele acesso. O pedido vem no uso da digital, nunca ao abrir o app. Com certificado da Apple, isso acaba.
 
@@ -150,8 +150,8 @@ Lista da [documentação do Electron](https://www.electronjs.org/docs/latest/tut
 | Navegação e janelas limitadas | Sim, por `URL.origin` exata, em `will-navigate`, `will-redirect` e `setWindowOpenHandler` |
 | `openExternal` restrito | Só `https:` e `mailto:`; recusa endereço com usuário e senha embutidos |
 | Versão atual do Electron | Sim em 18/12/2026; precisa de versão nova de tempos em tempos |
-| Remetente do IPC validado | Sim; só as telas `casca://` têm preload e falam com o processo principal. As janelas que o site abre e o app do painel não têm preload |
-| Preload do site | Só no app do usuário, no Mac, e só na janela principal: `src/digital-preload.js` expõe a [digital](#entrar-com-a-digital) e mais nada. O pedido é recusado fora do quadro principal e da origem do app |
+| Remetente do IPC validado | Sim; só as telas `casca://` têm preload e falam com o processo principal. As janelas que o site abre não têm preload |
+| Preload do site | Só no Mac, nos dois apps, e só na janela principal: `src/digital-preload.js` expõe a [digital](#entrar-com-a-digital) e mais nada. O pedido é recusado fora do quadro principal e da origem do app |
 | Sem `file://` | Telas da casca em `casca://`, numa sessão que o site não alcança |
 | Fuses | `runAsNode`, `NODE_OPTIONS` e `--inspect` desligados; só abre do asar, com integridade conferida |
 | DevTools | Fora da produção, que também recusa `--remote-debugging-port` |

@@ -5,8 +5,8 @@ const { app, dialog, ipcMain, safeStorage, systemPreferences } = require('electr
 const { criarDigital } = require('./digital')
 const { doApp } = require('./destinos')
 
-/** Só no app do usuário e no Mac. No Windows vale o Windows Hello, direto no Chromium; o painel não usa a digital. */
-const temDigital = (config) => process.platform === 'darwin' && !config.painel
+/** Só no Mac, no app do usuário e no do painel. No Windows vale o Windows Hello, direto no Chromium. */
+const TEM_DIGITAL = process.platform === 'darwin'
 const PRELOAD = path.join(__dirname, 'digital-preload.js')
 
 /** Chaves privadas cifradas pelas Chaves do Mac. A primeira cifra é que toca as Chaves: nada disso roda ao abrir o app. */
@@ -38,9 +38,10 @@ function criarCofre(arquivo) {
 
 /** Atende só o quadro principal da janela principal, e só na origem do app. */
 function cuidarDaDigital(config, janela) {
-  if (!temDigital(config)) return
+  if (!TEM_DIGITAL) return
   const digital = criarDigital({
     origem: config.origemApp,
+    motivos: config.motivosDigital,
     cofre: criarCofre(path.join(app.getPath('userData'), 'digital.json')),
     confirmar: (motivo) => systemPreferences.promptTouchID(motivo),
     escolher: async (nomes) => {
@@ -79,4 +80,4 @@ function cuidarDaDigital(config, janela) {
   atender('digital:assinar', digital.assinar)
 }
 
-module.exports = { cuidarDaDigital, temDigital, PRELOAD }
+module.exports = { cuidarDaDigital, TEM_DIGITAL, PRELOAD }

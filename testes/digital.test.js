@@ -8,13 +8,15 @@ const { variante } = require('../src/variantes')
 
 const ORIGEM = 'https://app.vegajus.com.br'
 const RP = 'app.vegajus.com.br'
+const PAINEL = variante('admin')
+const RP_PAINEL = 'admin.vegajus.com.br'
 const DESAFIO = Buffer.alloc(32, 7).toString('base64url')
 const ANA = Buffer.alloc(16, 1).toString('base64url')
 const BIA = Buffer.alloc(16, 2).toString('base64url')
 const sha256 = (dados) => createHash('sha256').update(dados).digest()
 const bytes = (valor) => Buffer.from(valor, 'base64url')
 
-function montar({ origem = ORIGEM, confirmar = async () => {}, escolher = async () => -1 } = {}) {
+function montar({ origem = ORIGEM, motivos = variante('producao').motivosDigital, confirmar = async () => {}, escolher = async () => -1 } = {}) {
   const chamadas = { motivos: [], nomes: [] }
   let guardado = '[]'
   const cofre = {
@@ -25,6 +27,7 @@ function montar({ origem = ORIGEM, confirmar = async () => {}, escolher = async 
   }
   const digital = criarDigital({
     origem,
+    motivos,
     cofre,
     confirmar: (motivo) => (chamadas.motivos.push(motivo), confirmar(motivo)),
     escolher: (nomes) => (chamadas.nomes.push(nomes), escolher(nomes))
@@ -113,6 +116,21 @@ test('a origem é a do app, e outro RP ID é recusado antes do Touch ID', async 
   assert.equal(JSON.parse(bytes(local.response.clientDataJSON)).origin, 'http://localhost:5175')
 })
 
+test('o painel só aceita a própria origem e o próprio RP ID, e o Touch ID fala do painel', async () => {
+  const d = montar({ origem: PAINEL.origemApp, motivos: PAINEL.motivosDigital })
+  for (const rp of [RP, 'vegajus.com.br', 'localhost', undefined]) {
+    await assert.rejects(d.criar(cadastro({ rp: { id: rp } })), { name: 'SecurityError' })
+    await assert.rejects(d.assinar(entrada({ rpId: rp })), { name: 'SecurityError' })
+  }
+  assert.equal(d.chamadas.motivos.length, 0)
+  const criada = await d.criar(cadastro({ rp: { id: RP_PAINEL }, origin: ORIGEM }))
+  assert.equal(JSON.parse(bytes(criada.response.clientDataJSON)).origin, 'https://admin.vegajus.com.br')
+  assert.deepEqual(lerAtestado(criada).dados.subarray(0, 32), sha256(RP_PAINEL))
+  const assinada = await d.assinar(entrada({ rpId: RP_PAINEL }))
+  assert.equal(JSON.parse(bytes(assinada.response.clientDataJSON)).origin, 'https://admin.vegajus.com.br')
+  assert.deepEqual(d.chamadas.motivos, ['cadastrar a passkey do painel', 'entrar no painel'])
+})
+
 test('conta já cadastrada é recusada; a que o servidor esqueceu é trocada', async () => {
   const d = montar()
   const { id } = await d.criar(cadastro())
@@ -162,10 +180,14 @@ test('um pedido por vez, e pedido malformado não abre o Touch ID', async () => 
   assert.equal(d.chamadas.motivos.length, 0)
 })
 
-test('só a página do app fala com a digital', () => {
+test('só a página do próprio app fala com a digital', () => {
   const producao = variante('producao')
   assert.equal(doApp('https://app.vegajus.com.br/login', producao), true)
   for (const url of ['https://api.vegajus.com.br/', 'https://admin.vegajus.com.br/', 'blob:https://app.vegajus.com.br/3f1c',
     'https://app.vegajus.com.br.golpe.com/', 'http://app.vegajus.com.br/', 'about:blank', ''])
     assert.equal(doApp(url, producao), false, url)
+  assert.equal(doApp('https://admin.vegajus.com.br/seguranca', PAINEL), true)
+  for (const url of ['https://app.vegajus.com.br/', 'blob:https://admin.vegajus.com.br/3f1c', 'https://admin.vegajus.com.br.golpe.com/',
+    'http://admin.vegajus.com.br/', 'http://admin.localhost:5175/', 'about:blank', ''])
+    assert.equal(doApp(url, PAINEL), false, url)
 })
