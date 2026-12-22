@@ -96,7 +96,8 @@ jobs:
       - run: npm run dist:win --script-shell=bash
       - name: Conferir o latest.yml
         shell: bash
-        run: grep -qx "version: $VERSAO" dist/producao/latest.yml && grep -qx "path: VegaJus-$VERSAO-windows-x64.exe" dist/producao/latest.yml
+        run: |
+          grep -qx "version: $VERSAO" dist/producao/latest.yml && grep -qx "path: VegaJus-$VERSAO-windows-x64.exe" dist/producao/latest.yml
       - name: Instalar, abrir e desinstalar
         shell: pwsh
         run: ./scripts/testar-windows.ps1 -Instalador "dist/producao/VegaJus-$env:VERSAO-windows-x64.exe" -Versao $env:VERSAO
